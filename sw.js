@@ -1,7 +1,8 @@
 // Marktwerk Offline: zeigt sofort die gespeicherte Fassung und lädt Updates im Hintergrund nach.
 // Bei einer neuen Version die Zahl erhöhen (marktwerk-v2 …), damit alte Caches aufgeräumt werden.
 // Der Name ist eindeutig, weil alle Apps unter tobi375.github.io dieselbe Cache-Ablage teilen.
-const CACHE = "marktwerk-v1";
+const CACHE = "marktwerk-v2";
+const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), ms))]); // schwaches Netz blockiert nichts
 const CORE = ["./", "index.html", "manifest.json", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {
@@ -35,7 +36,7 @@ self.addEventListener("fetch", (e) => {
         return res;
       });
       // Schriften ändern sich nie: aus dem Cache, sonst einmal laden.
-      if (isFont) return cached || update();
+      if (isFont) return cached || withTimeout(update().catch(() => null), 2500).then((r) => r || Response.error());
       // Alles andere: sofort aus dem Cache, die neue Fassung kommt beim nächsten Öffnen.
       if (cached) { e.waitUntil(update().catch(() => {})); return cached; }
       return update().catch(() => cache.match("index.html"));
