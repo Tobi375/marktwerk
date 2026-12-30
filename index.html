@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marktwerk">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F1EDF0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141012" media="(prefers-color-scheme: dark)">
+<meta name="description" content="Einkaufslisten mit Artikel-Katalog, Stammartikeln und Ladenreihenfolge, komplett offline.">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Marktwerk</title>
+<style>html{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}body{margin:0;overscroll-behavior-y:none}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone app — view content on top, sticky 5-tab bar at the thumb; sub-views (Tour planen, Tour im Laden, Liste) replace the tab content, sticky action bar sits above the tabs */
+:root {
+  --bg: #F1EDF0;
+  --surface: #FBF9FA;
+  --sunk: #E7E0E5;
+  --line: #D5CBD2;
+  --idle: #BFB3BC;
+  --fg: #1D1419;
+  --muted: #66585F;
+  --accent: #7A3866;
+  --accent-fg: #FFFFFF;
+  --accent-soft: #EEDDE8;
+  --star: #B87A0A;
+  --danger: #B83A2A;
+  --danger-fg: #FFFFFF;
+  --danger-soft: #F6E1DC;
+  --font-display: "Familjen Grotesk", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
+  --tabh: 66px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #141012; --surface: #1E171B; --sunk: #181215; --line: #352A31; --idle: #483A43;
+    --fg: #EEE6EA; --muted: #A3949C; --accent: #E39BCB; --accent-fg: #25101E; --accent-soft: #3B2333;
+    --star: #F2B84B; --danger: #FF7A66; --danger-fg: #1A0B08; --danger-soft: #3A1D18; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #141012; --surface: #1E171B; --sunk: #181215; --line: #352A31; --idle: #483A43;
+  --fg: #EEE6EA; --muted: #A3949C; --accent: #E39BCB; --accent-fg: #25101E; --accent-soft: #3B2333;
+  --star: #F2B84B; --danger: #FF7A66; --danger-fg: #1A0B08; --danger-soft: #3A1D18; color-scheme: dark;
+}
+
+html, body { height: 100%; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.4;
+  -webkit-tap-highlight-color: transparent;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+* { box-sizing: border-box; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; touch-action: manipulation; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.app {
+  max-width: 560px; margin: 0 auto; min-height: 100%;
+  display: flex; flex-direction: column; gap: 14px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 14px 0;
+}
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.brand { font-family: var(--font-display); font-weight: 700; font-size: 20px; letter-spacing: -0.01em; }
+.view-title { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.view { display: flex; flex-direction: column; gap: 14px; padding-bottom: 18px; min-width: 0; }
+
+.page-h { margin: 0; font: 700 28px/1.15 var(--font-display); letter-spacing: -0.015em; text-wrap: balance; overflow-wrap: anywhere; }
+.eyebrow { margin: 0; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.hello { display: flex; flex-direction: column; gap: 2px; }
+.group { margin: 6px 0 0; font: 700 17px/1.3 var(--font-display); }
+.sec-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.sec-head .group { margin: 0; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.lead { margin: 0; font-size: 14px; color: var(--muted); max-width: 60ch; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.empty { border: 1px dashed var(--line); border-radius: var(--radius); padding: 16px; color: var(--muted); font-size: 14px; }
+
+/* buttons */
+.btn-big {
+  min-height: 52px; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 0 16px; border-radius: var(--radius); font-size: 15px; font-weight: 600; white-space: nowrap;
+}
+.btn-big.primary { border: 0; background: var(--accent); color: var(--accent-fg); }
+.btn-big.ghost { border: 1px solid var(--line); background: var(--surface); }
+.btn-big:disabled { opacity: 0.45; cursor: default; }
+.btn-sec {
+  min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
+  border: 1px solid var(--line); background: var(--bg); border-radius: 12px; font-size: 15px; font-weight: 600;
+}
+.btn-sec.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.btn-sec.danger { background: var(--danger); border-color: var(--danger); color: var(--danger-fg); }
+.icon-btn {
+  width: 44px; height: 44px; flex: none; border: 1px solid var(--line); background: var(--bg); border-radius: 12px;
+  color: var(--muted); display: grid; place-items: center;
+}
+.icon-btn:hover, .icon-btn[aria-expanded="true"] { color: var(--danger); border-color: var(--danger); }
+.icon-btn.plain { border-color: transparent; background: none; }
+.icon-btn.plain:hover { color: var(--fg); border-color: transparent; }
+.icon-btn.go { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.icon-btn.go:hover { color: var(--accent-fg); border-color: var(--accent); }
+.icon-btn:disabled { opacity: 0.3; cursor: default; }
+.ico { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.back-btn { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; border: 0; background: none; padding: 0 8px 0 0; font-size: 15px; font-weight: 600; color: var(--accent); }
+.row-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.row-actions > * { flex: 1 1 auto; }
+
+.chip {
+  min-height: 44px; display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0 14px;
+  font-size: 14px; font-weight: 600; white-space: nowrap;
+}
+.chip .ico { width: 16px; height: 16px; }
+.chip[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
+.chip .cnt { font-size: 12px; font-weight: 600; opacity: 0.7; font-variant-numeric: tabular-nums; }
+.chipwrap { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag { display: inline-block; vertical-align: 3px; margin-left: 6px; font: 600 11px/1 var(--font-body); letter-spacing: 0.04em; text-transform: uppercase; padding: 4px 7px; border-radius: 6px; background: var(--sunk); color: var(--muted); white-space: nowrap; }
+.tag.ex { background: none; border: 1px dashed var(--accent); color: var(--accent); }
+.tag.live { background: var(--accent); color: var(--accent-fg); }
+.pill { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; background: var(--sunk); color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.seg { display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 2px; min-width: 0; }
+.seg button { flex: 1; min-width: 0; min-height: 38px; border: 0; background: none; border-radius: 7px; padding: 0 4px; font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.seg button[aria-checked="true"] { background: var(--surface); color: var(--fg); box-shadow: 0 1px 2px rgb(0 0 0 / 0.14); font-weight: 600; }
+
+/* inline confirm */
+.confirm { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 12px; border-radius: 12px; background: var(--danger-soft); border: 1px solid var(--danger); }
+.confirm p { margin: 0; flex: 1 1 100%; font-weight: 600; font-size: 14px; }
+.confirm .btn-sec { flex: 1 1 auto; }
+.confirm.calm { background: var(--accent-soft); border-color: var(--accent); }
+
+/* forms */
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.lbl { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.txt { width: 100%; min-width: 0; height: 46px; padding: 0 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); font-size: 16px; }
+.txt.big { font-weight: 600; font-size: 17px; height: 50px; }
+textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, "SF Mono", Menlo, monospace; resize: vertical; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.notice { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--accent-soft); font-size: 14px; }
+.notice .ico { color: var(--accent); margin-top: 1px; }
+.notice span { min-width: 0; overflow-wrap: anywhere; }
+.banner { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 12px; border-radius: 12px; border: 1px dashed var(--accent); font-size: 14px; }
+.banner span { flex: 1 1 14em; }
+.banner .btn-sec { min-height: 44px; font-size: 14px; }
+.err { margin: 0; color: var(--danger); font-size: 13px; font-weight: 600; }
+.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; min-height: 44px; }
+.sw-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sw-title { font-weight: 600; }
+.sw-sub { font-size: 13px; color: var(--muted); }
+.switch {
+  appearance: none; -webkit-appearance: none; margin: 0; flex: none; cursor: pointer;
+  width: 50px; height: 30px; border-radius: 999px; background: var(--idle); position: relative; transition: background-color 150ms;
+}
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 150ms; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(20px); }
+
+/* quick add */
+.qa { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.qa-row { display: flex; gap: 8px; min-width: 0; }
+.qa-row .txt { flex: 1; }
+.qa-row .icon-btn { width: 50px; height: 50px; }
+.sug { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); overflow: hidden; }
+.sug > button, .sug-new { min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 12px; border: 0; border-top: 1px solid var(--line); background: none; text-align: left; min-width: 0; }
+.sug > :first-child { border-top: 0; }
+.sug .sn { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug .sd { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.sug > button:disabled { cursor: default; }
+.sug > button:disabled .sn { color: var(--muted); font-weight: 500; }
+.sug-new { background: var(--accent-soft); padding-block: 4px; }
+.sug-new .sn b { color: var(--accent); }
+.sug-new .chip { min-height: 40px; padding: 0 10px 0 12px; font-size: 13px; background: var(--surface); flex: none; }
+.dept-pick { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+.dept-pick .chip { font-size: 13px; padding: 0 12px; }
+.dept-pick .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.hint { margin: 0; font-size: 12.5px; color: var(--muted); }
+.hint .ico { width: 14px; height: 14px; vertical-align: -2px; color: var(--star); fill: var(--star); }
+.hint-h { font-size: 12px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.freq { display: flex; flex-wrap: wrap; gap: 8px; }
+.freq .chip { font-weight: 500; }
+
+/* department groups and rows */
+.groups { display: flex; flex-direction: column; gap: 14px; }
+.dgroup { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.dg-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; font-size: 12px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--muted); }
+.dg-h span:last-child { font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.irow {
+  width: 100%; min-height: 56px; display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; align-items: center; gap: 12px;
+  padding: 8px 14px 8px 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; text-align: left;
+}
+.ring { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--accent); display: grid; place-items: center; color: transparent; }
+.ring .ico { width: 17px; height: 17px; stroke-width: 2.6; }
+.imain { display: flex; flex-direction: column; min-width: 0; }
+.in { font-weight: 600; font-size: 16px; overflow-wrap: anywhere; }
+.is { font-size: 12.5px; color: var(--muted); overflow-wrap: anywhere; }
+.iq { font-weight: 600; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.irow.is-done { background: transparent; }
+.irow.is-done .ring { background: var(--accent); color: var(--accent-fg); }
+.irow.is-done .in { text-decoration: line-through; text-decoration-thickness: 1.5px; color: var(--muted); font-weight: 500; }
+.irow.pick .ring { border-color: var(--idle); }
+.irow.pick[aria-pressed="true"] .ring { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.irow.pick[aria-pressed="false"] { background: transparent; }
+.irow.pick[aria-pressed="false"] .in { color: var(--muted); font-weight: 500; }
+
+.lrow-wrap { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.lrow { display: flex; align-items: center; gap: 4px; padding: 4px; min-width: 0; }
+.lmain { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; text-align: left; padding: 4px 6px; display: flex; flex-direction: column; justify-content: center; }
+.star { width: 44px; height: 44px; flex: none; border: 0; background: none; color: var(--idle); display: grid; place-items: center; border-radius: 10px; }
+.star .ico { width: 22px; height: 22px; }
+.star[aria-pressed="true"] { color: var(--star); }
+.star[aria-pressed="true"] .ico { fill: currentColor; }
+.ledit { display: flex; flex-direction: column; gap: 10px; padding: 4px 12px 12px; border-top: 1px solid var(--line); padding-top: 12px; }
+.ledit .chipwrap .chip { font-size: 13px; padding: 0 12px; }
+.ledit .chipwrap .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.lmain .is { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+
+/* cards */
+.cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.tcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 14px 14px 18px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.tcard.is-live { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.tc-top { display: flex; align-items: flex-start; gap: 10px; }
+.tc-top > div { flex: 1; min-width: 0; }
+.tc-name { font: 700 20px/1.25 var(--font-display); overflow-wrap: anywhere; }
+.tc-meta { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.preview { margin: 0; font-size: 14px; color: var(--muted); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.preview b { color: var(--fg); font-weight: 500; }
+.prog { height: 8px; border-radius: 4px; background: var(--sunk); overflow: hidden; }
+.prog i { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width 250ms ease; }
+.quick { display: flex; flex-direction: column; gap: 8px; }
+.quick .btn-sec { justify-content: space-between; width: 100%; min-width: 0; }
+.quick .btn-sec > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.quick .qm { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); flex: none; }
+.daygroup { display: flex; flex-direction: column; gap: 6px; }
+.erow {
+  width: 100%; text-align: left; border: 1px solid var(--line); background: var(--surface); border-radius: 12px;
+  padding: 10px 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 10px; align-items: center; min-height: 56px;
+}
+.erow .en { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.erow .et { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.erow .ep { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; min-width: 0; font-size: 13px; color: var(--muted); }
+
+/* run */
+.runhead {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 4; background: var(--bg);
+  margin: -14px -16px 0; padding: 10px 16px 12px; border-bottom: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.rh-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.rh-top .icon-btn { margin-left: -10px; }
+.rh-name { flex: 1; min-width: 0; font: 700 19px/1.2 var(--font-display); overflow-wrap: anywhere; }
+.rh-count { font: 700 24px/1 var(--font-display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rh-count small { font-size: 15px; color: var(--muted); }
+.rh-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rh-meta > span { display: inline-flex; align-items: center; gap: 6px; }
+.rh-meta .ico { width: 16px; height: 16px; }
+.rh-meta .chip { min-height: 36px; font-size: 12.5px; font-weight: 600; padding: 0 12px; background: var(--surface); }
+.rh-meta .chip[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.alldone { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; padding: 22px 16px; border-radius: var(--radius); background: var(--accent-soft); }
+.alldone .ico { width: 34px; height: 34px; stroke-width: 2.2; color: var(--accent); }
+.alldone b { font: 700 20px var(--font-display); }
+.alldone span { font-size: 14px; color: var(--muted); }
+.actionbar {
+  position: sticky; bottom: var(--tabh); z-index: 4; background: var(--bg);
+  margin-inline: -16px; padding: 10px 16px; border-top: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; gap: 10px;
+}
+.actionbar > .btn-big { flex: 1 1 auto; }
+.actionbar .confirm { flex: 1 1 100%; }
+
+.sumline { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sum { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
+.sum b { display: block; font: 700 22px var(--font-display); font-variant-numeric: tabular-nums; }
+.sum span { font-size: 12px; color: var(--muted); }
+.rolist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.rolist li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); font-size: 15px; }
+.rolist li:first-child { border-top: 0; }
+.rolist li span:last-child { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* catalog */
+.crow { width: 100%; min-height: 54px; border: 0; background: none; text-align: left; padding: 6px 8px 6px 12px; display: flex; align-items: center; gap: 10px; }
+.crow .imain { flex: 1; }
+.crow > .ico { color: var(--muted); transition: transform 150ms; }
+.crow[aria-expanded="true"] > .ico { transform: rotate(180deg); }
+
+/* store order */
+.dlist { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.drow { display: flex; align-items: center; gap: 4px; padding: 4px 4px 4px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.idx { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--sunk); display: grid; place-items: center; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.dn { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-left: 6px; }
+.dname { border: 0; background: none; padding: 0; text-align: left; font-weight: 600; min-height: 26px; overflow-wrap: anywhere; }
+.dn small { font-size: 12.5px; color: var(--muted); }
+.dn .txt { height: 40px; }
+.drow-wrap { display: flex; flex-direction: column; gap: 6px; }
+
+/* settings */
+.set-row { display: flex; flex-direction: column; gap: 8px; }
+.set-row + .set-row { padding-top: 12px; border-top: 1px solid var(--line); }
+.set-row p { margin: 0; font-size: 14px; color: var(--muted); }
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; font-size: 14px; font-variant-numeric: tabular-nums; }
+.kv span:nth-child(odd) { color: var(--muted); }
+
+/* tab bar + toast */
+.tabbar {
+  position: sticky; bottom: 0; z-index: 5;
+  margin-inline: -10px; padding: 6px 4px calc(6px + env(safe-area-inset-bottom, 0px));
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--bg); border-top: 1px solid var(--line);
+}
+.tabbar a {
+  display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 0; min-width: 0; min-height: 44px;
+  color: var(--muted); text-decoration: none; font-size: 10.5px; font-weight: 600; border-radius: 10px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.tabbar a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.tabbar .ico { width: 23px; height: 23px; }
+.tabbar a[aria-current="page"] { color: var(--accent); }
+.toast {
+  position: fixed; left: 50%; top: calc(12px + env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  z-index: 20; max-width: calc(100% - 32px); padding: 10px 16px; border-radius: 999px;
+  background: var(--fg); color: var(--bg); font-size: 14px; font-weight: 600; box-shadow: 0 4px 14px rgb(0 0 0 / 0.2);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch, .switch::after, .prog i, .crow > .ico { transition: none; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="brand">Marktwerk</span>
+    <span class="view-title" id="viewTitle">Einkauf</span>
+  </header>
+  <main id="main"></main>
+  <nav class="tabbar" id="tabbar" aria-label="Menü">
+    <a href="#einkauf" data-view="einkauf">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg><span>Einkauf</span>
+    </a>
+    <a href="#listen" data-view="listen">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg><span>Listen</span>
+    </a>
+    <a href="#artikel" data-view="artikel">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Artikel</span>
+    </a>
+    <a href="#laden" data-view="laden">
+      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9.5h16M4 15h16"/></svg><span>Laden</span>
+    </a>
+    <a href="#einstellungen" data-view="einstellungen">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Einstellungen</span>
+    </a>
+  </nav>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<datalist id="units"><option value="Stk"><option value="g"><option value="kg"><option value="ml"><option value="l"><option value="Pck"><option value="Dose"><option value="Fl"><option value="Becher"><option value="Glas"><option value="Bund"><option value="Beutel"></datalist>
+
+<script>
+(() => {
+  "use strict";
+  /*
+   * DATENMODELL (Schema 1) — für die spätere Übertragung nach Flutter
+   *
+   * departments  [{ id, name }]                     Abteilungen. Standard-IDs sind feste Slugs (obst, brot, kuehl, …).
+   * stores       [{ id, name, deptOrder: [deptId] }] Laden mit eigener Abteilungsreihenfolge. V1 nutzt genau einen.
+   * items        [{ id, name, deptId, qty, unit, uses, lastUsed, createdAt, ex }]
+   *                                                  Katalog. Jeder Artikel existiert einmal; qty/unit sind die Standardmenge.
+   * lists        [{ id, name, createdAt, ex, entries: [{ itemId, qty, unit, staple }] }]
+   *                                                  Listen verweisen auf Katalog-Artikel. staple = Stammartikel dieser Liste.
+   *                                                  qty null = Standardmenge des Artikels.
+   * tours        [{ id, name, status: planned|active|done, storeId, listIds, createdAt, startedAt, finishedAt, carried, ex,
+   *                 lines: [{ id, itemId, name, deptId, qty, unit, source: list|carry|extra, from, checked, checkedAt }] }]
+   *                                                  Eigenständige Kopie. Name und Abteilung stehen in der Zeile selbst.
+   *                                                  startedAt/finishedAt/checkedAt reichen später für den Speedrun (Bestzeit pro storeId).
+   *                                                  source lässt sich später um "recipe" (mit recipeId) erweitern.
+   * carryOver    [{ itemId, name, deptId, qty, unit, fromTourId, at, ex }]  Nicht gekaufte Artikel für die nächste Tour.
+   * draft        { name, listIds, picks: {itemId: bool}, extras: [{ itemId, qty, unit }] } | null   Tour in Planung.
+   * settings     { theme, wake, storeId }
+   * ex: true markiert Beispieldaten.
+   */
+  const KEY = "marktwerk.app.v1", UIKEY = "marktwerk.app.ui.v1";
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement;
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const uid = () => { try { return crypto.randomUUID(); } catch (e) { return Date.now().toString(36) + Math.random().toString(36).slice(2, 10); } };
+  const arr = (x) => (Array.isArray(x) ? x : []);
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  const byName = (a, b) => a.localeCompare(b, "de");
+
+  // ---------- dates and numbers ----------
+  const pad = (n) => String(n).padStart(2, "0");
+  const F_LONG = new Intl.DateTimeFormat("de-DE", { weekday: "long" });
+  const F_DM = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "long" });
+  const F_SHORT = new Intl.DateTimeFormat("de-DE", { weekday: "short", day: "numeric", month: "short" });
+  const F_DS = new Intl.DateTimeFormat("de-DE", { day: "numeric", month: "short" });
+  const sameDay = (a, b) => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
+  const dayLabel = (ts) => {
+    const d = new Date(ts), t = new Date(), y = new Date(); y.setDate(y.getDate() - 1);
+    if (sameDay(d, t)) return "Heute";
+    if (sameDay(d, y)) return "Gestern";
+    return F_SHORT.format(d);
+  };
+  const fmtDur = (ms) => {
+    const m = Math.max(0, Math.round(ms / 60000));
+    return m < 60 ? `${m} Min` : `${Math.floor(m / 60)} Std ${pad(m % 60)} Min`;
+  };
+  const numStr = (v) => String(Math.round(v * 100) / 100).replace(".", ",");
+  const parseNum = (s) => {
+    if (s == null) return null;
+    const t = String(s).trim().replace(",", ".");
+    if (!t) return null;
+    const v = Number(t);
+    return Number.isFinite(v) && v > 0 ? v : null;
+  };
+  const fmtQty = (q, u) => (q == null ? (u || "") : u ? `${numStr(q)} ${u}` : `${numStr(q)}×`);
+
+  // ---------- departments ----------
+  const DEFAULT_DEPTS = [
+    ["obst", "Obst & Gemüse"], ["brot", "Brot & Backwaren"], ["kuehl", "Kühlregal"], ["fleisch", "Fleisch & Fisch"],
+    ["tk", "Tiefkühl"], ["trocken", "Trockenwaren & Konserven"], ["getraenke", "Getränke"], ["drogerie", "Drogerie"],
+    ["haushalt", "Haushalt"], ["sonst", "Sonstiges"],
+  ];
+  const KW = {
+    obst: "apfel äpfel banane birne tomate gurke salat feldsalat paprika zwiebel frühlingszwiebel knoblauch kartoffel karotte möhre zitrone limette orange mandarine clementine beere erdbeere himbeere heidelbeere traube avocado pilz champignon zucchini aubergine brokkoli blumenkohl spinat lauch porree ingwer kräuter petersilie basilikum schnittlauch koriander obst gemüse kiwi mango melone ananas kohl rotkohl rucola radieschen sellerie kürbis spargel pfirsich nektarine pflaume süßkartoffel".split(" "),
+    brot: "brot brötchen semmel toast baguette croissant brezel laugen kuchen wrap tortilla knäckebrot ciabatta fladenbrot".split(" "),
+    kuehl: "milch joghurt quark käse gouda mozzarella feta parmesan butter sahne schmand frischkäse eier ei skyr pudding margarine aufschnitt salami schinken tofu hefe kefir buttermilch".split(" "),
+    fleisch: "fleisch hack hackfleisch hähnchen huhn pute rind schwein steak wurst würstchen bratwurst lachs fisch garnele garnelen speck filet schnitzel gulasch".split(" "),
+    tk: "pizza eis pommes tiefkühl rahmspinat fischstäbchen".split(" "),
+    trocken: "nudeln spaghetti penne fusilli pasta reis mehl zucker salz pfeffer olivenöl rapsöl sonnenblumenöl essig haferflocken müsli cornflakes konserve dose tomatenmark passierte linsen kichererbsen bohnen mais thunfisch kaffee tee kakao honig marmelade senf ketchup mayo mayonnaise brühe gewürz chips schokolade kekse nüsse backpulver hafermilch erdnussbutter".split(" "),
+    getraenke: "wasser mineralwasser saft limo limonade cola bier wein rotwein weißwein sekt sprudel schorle eistee".split(" "),
+    drogerie: "zahnpasta zahnbürste zahnseide shampoo spülung duschgel seife deo creme rasierer taschentücher wattepads pflaster sonnencreme tampons binden windeln haargel".split(" "),
+    haushalt: "spülmittel spültabs waschmittel weichspüler müllbeutel küchenrolle klopapier toilettenpapier schwamm alufolie frischhaltefolie backpapier reiniger glühbirne batterien kerzen".split(" "),
+  };
+  function suggestDept(name) {
+    const n = norm(name);
+    if (/(^tk\b|\btk$|\(tk\)|tiefkühl|gefroren)/.test(n)) return deptExists("tk") ? "tk" : "sonst";
+    const words = n.split(/[^a-zäöüß]+/).filter(Boolean);
+    let best = "sonst", score = 0;
+    for (const dep of Object.keys(KW)) {
+      for (const k of KW[dep]) {
+        for (const w of words) {
+          let s = 0;
+          if (w === k) s = k.length + 20;
+          else if (k.length >= 4 && w.endsWith(k)) s = k.length + 10;
+          else if (k.length >= 4 && w.includes(k)) s = k.length;
+          if (s > score) { score = s; best = dep; }
+        }
+      }
+    }
+    return deptExists(best) ? best : "sonst";
+  }
+  const deptExists = (id) => db.departments.some((d) => d.id === id);
+  const deptName = (id) => (db.departments.find((d) => d.id === id) || { name: "Sonstiges" }).name;
+  const store = () => db.stores.find((s) => s.id === db.settings.storeId) || db.stores[0];
+  function rankMap() { const m = {}; store().deptOrder.forEach((id, i) => { m[id] = i; }); return m; }
+  function groupByDept(rows, getDept) {
+    const r = rankMap(), g = new Map();
+    rows.forEach((x) => { const d = getDept(x); if (!g.has(d)) g.set(d, []); g.get(d).push(x); });
+    return [...g.entries()].sort((a, b) => (r[a[0]] ?? 999) - (r[b[0]] ?? 999));
+  }
+
+  // ---------- storage ----------
+  let storageOk = true;
+  let db;
+  function blank() {
+    return {
+      schema: 1,
+      departments: DEFAULT_DEPTS.map(([id, name]) => ({ id, name })),
+      stores: [{ id: "laden-1", name: "Mein Laden", deptOrder: DEFAULT_DEPTS.map((d) => d[0]) }],
+      items: [], lists: [], tours: [], carryOver: [], draft: null,
+      settings: { theme: "system", wake: true, storeId: "laden-1" },
+    };
+  }
+  function normalize(d) {
+    const b = blank();
+    if (!d || typeof d !== "object") return b;
+    if (arr(d.departments).length) b.departments = d.departments.filter((x) => x && x.id && x.name);
+    if (!b.departments.some((x) => x.id === "sonst")) b.departments.push({ id: "sonst", name: "Sonstiges" });
+    if (arr(d.stores).length) b.stores = d.stores.filter((s) => s && s.id);
+    b.items = arr(d.items).filter((i) => i && i.id && i.name).map((i) => ({ qty: null, unit: "", uses: 0, ex: false, ...i }));
+    b.lists = arr(d.lists).filter((l) => l && l.id).map((l) => ({ ...l, entries: arr(l.entries) }));
+    b.tours = arr(d.tours).filter((t) => t && t.id).map((t) => ({ ...t, lines: arr(t.lines) }));
+    b.carryOver = arr(d.carryOver);
+    b.draft = d.draft && typeof d.draft === "object" ? { name: "", listIds: [], picks: {}, extras: [], ...d.draft } : null;
+    b.settings = { ...b.settings, ...(d.settings || {}) };
+    const ids = new Set(b.departments.map((x) => x.id));
+    if (!b.stores.length) b.stores = blank().stores;
+    b.stores.forEach((s) => {
+      s.deptOrder = arr(s.deptOrder).filter((id) => ids.has(id));
+      b.departments.forEach((x) => { if (!s.deptOrder.includes(x.id)) s.deptOrder.push(x.id); });
+    });
+    b.items.forEach((i) => { if (!ids.has(i.deptId)) i.deptId = "sonst"; });
+    if (!b.stores.some((s) => s.id === b.settings.storeId)) b.settings.storeId = b.stores[0].id;
+    return b;
+  }
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (raw) return normalize(JSON.parse(raw));
+    } catch (e) { storageOk = false; }
+    const d = blank(); addExamples(d); return d;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(db)); storageOk = true; }
+    catch (e) { storageOk = false; }
+  }
+
+  // ---------- example data ----------
+  function addExamples(d) {
+    const now = Date.now(), DAY = 864e5;
+    const at = (ago, h, m) => { const x = new Date(); x.setDate(x.getDate() - ago); x.setHours(h, m, 0, 0); return x.getTime(); };
+    const M = {};
+    [
+      ["Bananen", "obst", null, "", 9], ["Äpfel", "obst", 1, "kg", 7], ["Tomaten", "obst", 500, "g", 5], ["Gurke", "obst", 1, "Stk", 4],
+      ["Zwiebeln", "obst", 1, "kg", 3], ["Paprika", "obst", 3, "Stk", 4], ["Feldsalat", "obst", 150, "g", 2], ["Basilikum", "obst", 1, "Stk", 1],
+      ["Vollkornbrot", "brot", 1, "Stk", 6], ["Brötchen", "brot", 6, "Stk", 8],
+      ["Milch", "kuehl", 2, "l", 10], ["Butter", "kuehl", 1, "Stk", 6], ["Joghurt", "kuehl", 4, "Becher", 7], ["Eier", "kuehl", 10, "Stk", 6],
+      ["Gouda", "kuehl", 400, "g", 4], ["Parmesan", "kuehl", 1, "Stk", 1], ["Schlagsahne", "kuehl", 1, "Becher", 2],
+      ["Hähnchenbrust", "fleisch", 500, "g", 3], ["Hackfleisch", "fleisch", 500, "g", 3], ["Lachsfilet", "fleisch", 250, "g", 1],
+      ["Tiefkühlpizza", "tk", 2, "Stk", 2], ["Rahmspinat", "tk", 1, "Pck", 1],
+      ["Spaghetti", "trocken", 500, "g", 5], ["Reis", "trocken", 1, "kg", 2], ["Haferflocken", "trocken", 500, "g", 5],
+      ["Passierte Tomaten", "trocken", 2, "Pck", 4], ["Kaffee", "trocken", 500, "g", 3], ["Olivenöl", "trocken", 1, "Fl", 1], ["Kichererbsen", "trocken", 2, "Dose", 1],
+      ["Mineralwasser", "getraenke", 6, "Fl", 6], ["Orangensaft", "getraenke", 1, "l", 3], ["Rotwein", "getraenke", 1, "Fl", 1],
+      ["Zahnpasta", "drogerie", 1, "Stk", 2], ["Duschgel", "drogerie", 1, "Stk", 2], ["Shampoo", "drogerie", 1, "Stk", 1], ["Taschentücher", "drogerie", 1, "Pck", 2],
+      ["Spülmittel", "haushalt", 1, "Fl", 1], ["Müllbeutel", "haushalt", 1, "Pck", 2], ["Küchenrolle", "haushalt", 1, "Pck", 3], ["Klopapier", "haushalt", 1, "Pck", 3], ["Waschmittel", "haushalt", 1, "Pck", 1],
+    ].forEach(([name, dept, qty, unit, uses]) => {
+      let it = d.items.find((i) => norm(i.name) === norm(name));
+      if (!it) { it = { id: uid(), name, deptId: dept, qty, unit, uses, createdAt: now - 30 * DAY, ex: true }; d.items.push(it); }
+      M[name] = it;
+    });
+    const ent = (rows) => rows.map(([n, st]) => ({ itemId: M[n].id, qty: null, unit: "", staple: !!st }));
+    const L1 = { id: uid(), name: "Wocheneinkauf", ex: true, createdAt: now - 30 * DAY, entries: ent([
+      ["Milch", 1], ["Butter", 1], ["Eier", 1], ["Bananen", 1], ["Äpfel", 1], ["Brötchen", 1], ["Joghurt", 1], ["Mineralwasser", 1], ["Haferflocken", 1], ["Vollkornbrot", 1],
+      ["Tomaten"], ["Gurke"], ["Paprika"], ["Zwiebeln"], ["Feldsalat"], ["Gouda"], ["Hähnchenbrust"], ["Hackfleisch"], ["Spaghetti"], ["Passierte Tomaten"], ["Orangensaft"], ["Kaffee"]]) };
+    const L2 = { id: uid(), name: "Drogerie & Haushalt", ex: true, createdAt: now - 30 * DAY, entries: ent([
+      ["Klopapier", 1], ["Küchenrolle", 1], ["Zahnpasta"], ["Duschgel"], ["Shampoo"], ["Taschentücher"], ["Spülmittel"], ["Müllbeutel"], ["Waschmittel"]]) };
+    const L3 = { id: uid(), name: "Vorrat", ex: true, createdAt: now - 30 * DAY, entries: ent([
+      ["Kaffee", 1], ["Reis"], ["Olivenöl"], ["Kichererbsen"], ["Spaghetti"], ["Tiefkühlpizza"], ["Rahmspinat"]]) };
+    d.lists.push(L1, L2, L3);
+    const sid = (d.stores[0] || {}).id || "laden-1";
+    const line = (n, src, checkedAt, from) => ({ id: uid(), itemId: M[n].id, name: M[n].name, deptId: M[n].deptId, qty: M[n].qty, unit: M[n].unit,
+      source: src, from: from || "", checked: checkedAt != null, checkedAt: checkedAt ?? null });
+    // abgeschlossene Tour vor 6 Tagen, 31 Minuten, zwei Artikel nicht bekommen
+    const s1 = at(6, 17, 40);
+    const names1 = ["Bananen", "Äpfel", "Tomaten", "Paprika", "Brötchen", "Vollkornbrot", "Milch", "Butter", "Joghurt", "Eier", "Gouda", "Hähnchenbrust", "Spaghetti", "Haferflocken", "Mineralwasser", "Feldsalat", "Kaffee"];
+    const t1 = { id: uid(), name: "Wocheneinkauf", status: "done", ex: true, storeId: sid, listIds: [L1.id], createdAt: s1 - 3600e3, startedAt: s1, finishedAt: s1 + 31 * 60e3, carried: true,
+      lines: names1.map((n, i) => line(n, "list", n === "Feldsalat" || n === "Kaffee" ? null : s1 + (i + 1) * 100e3, "Wocheneinkauf")) };
+    const s2 = at(13, 11, 5);
+    const names2 = ["Klopapier", "Küchenrolle", "Zahnpasta", "Duschgel", "Müllbeutel", "Spülmittel"];
+    const t2 = { id: uid(), name: "Drogerie & Haushalt", status: "done", ex: true, storeId: sid, listIds: [L2.id], createdAt: s2 - 600e3, startedAt: s2, finishedAt: s2 + 12 * 60e3, carried: false,
+      lines: names2.map((n, i) => line(n, "list", s2 + (i + 1) * 110e3, "Drogerie & Haushalt")) };
+    // geplante Tour für morgen
+    const t3 = { id: uid(), name: "Pasta-Abend", status: "planned", ex: true, storeId: sid, listIds: [], createdAt: now - 2 * 3600e3, startedAt: null, finishedAt: null,
+      lines: ["Basilikum", "Zwiebeln", "Tomaten", "Parmesan", "Hackfleisch", "Spaghetti", "Passierte Tomaten", "Rotwein"].map((n) => line(n, "extra", null)) };
+    d.tours.push(t2, t1, t3);
+    ["Feldsalat", "Kaffee"].forEach((n) => {
+      if (!d.carryOver.some((c) => c.itemId === M[n].id))
+        d.carryOver.push({ itemId: M[n].id, name: M[n].name, deptId: M[n].deptId, qty: M[n].qty, unit: M[n].unit, fromTourId: t1.id, at: t1.finishedAt, ex: true });
+    });
+  }
+  const hasExamples = () => db.items.some((x) => x.ex) || db.lists.some((x) => x.ex) || db.tours.some((x) => x.ex) || db.carryOver.some((x) => x.ex);
+  function removeExamples() {
+    const keep = new Set();
+    db.lists.filter((l) => !l.ex).forEach((l) => l.entries.forEach((e) => keep.add(e.itemId)));
+    db.tours.filter((t) => !t.ex).forEach((t) => t.lines.forEach((x) => x.itemId && keep.add(x.itemId)));
+    db.carryOver.filter((c) => !c.ex).forEach((c) => keep.add(c.itemId));
+    if (db.draft) db.draft.extras.forEach((x) => keep.add(x.itemId));
+    db.items = db.items.filter((i) => { if (!i.ex) return true; if (keep.has(i.id)) { i.ex = false; return true; } return false; });
+    db.lists = db.lists.filter((l) => !l.ex);
+    db.tours = db.tours.filter((t) => !t.ex);
+    db.carryOver = db.carryOver.filter((c) => !c.ex && findItem(c.itemId));
+    if (db.draft) {
+      db.draft.listIds = db.draft.listIds.filter((id) => findList(id));
+      db.draft.extras = db.draft.extras.filter((x) => findItem(x.itemId));
+    }
+    if (!findTour(ui.einkauf.tourId) && ui.einkauf.view === "tour") ui.einkauf.view = "home";
+    if (!findList(ui.listen.listId)) ui.listen.view = "list";
+  }
+
+  // ---------- lookups ----------
+  const findItem = (id) => db.items.find((i) => i.id === id);
+  const findList = (id) => db.lists.find((l) => l.id === id);
+  const findTour = (id) => db.tours.find((t) => t.id === id);
+  const findByName = (n) => { const k = norm(n); return db.items.find((i) => norm(i.name) === k); };
+  function createItem(name, deptId, qty, unit) {
+    const it = { id: uid(), name: cap(name.trim()), deptId: deptId || suggestDept(name), qty: qty ?? null, unit: unit || "", uses: 0, createdAt: Date.now(), ex: false };
+    db.items.push(it);
+    return it;
+  }
+  const UNITS = { g: "g", gr: "g", kg: "kg", ml: "ml", l: "l", liter: "l", x: "", stk: "Stk", "stück": "Stk", st: "Stk", pck: "Pck", pack: "Pck", packung: "Pck", packungen: "Pck",
+    dose: "Dose", dosen: "Dose", fl: "Fl", flasche: "Fl", flaschen: "Fl", bund: "Bund", becher: "Becher", glas: "Glas", "gläser": "Glas", beutel: "Beutel", netz: "Netz", kasten: "Kasten" };
+  // "2 l Milch", "500g Hackfleisch", "3x Paprika", "Milch 2" → { name, qty, unit }
+  function parseQuick(t) {
+    let s = String(t || "").trim().replace(/\s+/g, " "), qty = null, unit = "";
+    let m = s.match(/^(\d+(?:[.,]\d+)?)\s*([a-zäöü]+\.?)?\s+(.+)$/i);
+    if (m) {
+      const u = m[2] ? m[2].replace(".", "").toLowerCase() : "";
+      qty = parseNum(m[1]);
+      if (!m[2] || u in UNITS) { unit = m[2] ? UNITS[u] : ""; s = m[3]; }
+      else s = `${m[2]} ${m[3]}`;
+    } else {
+      m = s.match(/^(.+?)\s+(\d+(?:[.,]\d+)?)\s*([a-zäöü]+)?\.?$/i);
+      if (m && (!m[3] || m[3].toLowerCase() in UNITS)) { s = m[1]; qty = parseNum(m[2]); unit = m[3] ? UNITS[m[3].toLowerCase()] : ""; }
+    }
+    return { name: s.trim(), qty, unit };
+  }
+  const lineFrom = (it, qty, unit, source, from) => ({
+    id: uid(), itemId: it.id, name: it.name, deptId: it.deptId,
+    qty: qty != null ? qty : it.qty ?? null, unit: qty != null ? unit || "" : it.unit || "",
+    source, from: from || "", checked: false, checkedAt: null,
+  });
+  const usedInLists = (id) => db.lists.filter((l) => l.entries.some((e) => e.itemId === id)).length;
+
+  // ---------- ui state ----------
+  const VIEWS = ["einkauf", "listen", "artikel", "laden", "einstellungen"];
+  const TITLES = { einkauf: "Einkauf", listen: "Listen", artikel: "Artikel", laden: "Laden", einstellungen: "Einstellungen" };
+  const ui = {
+    tab: "einkauf",
+    einkauf: { view: "home", tourId: null },
+    listen: { view: "list", listId: null, creating: false, newName: "", edit: null },
+    artikel: { open: null },
+    laden: { edit: null, newName: "" },
+    confirm: null,
+    qa: { ctx: null, text: "", dept: null, deptOpen: false },
+    runAdd: false, backup: null, bkText: "", bkErr: "",
+  };
+  function loadUi() {
+    try {
+      const r = JSON.parse(localStorage.getItem(UIKEY) || "null");
+      if (r && r.einkauf) ui.einkauf = { ...ui.einkauf, ...r.einkauf };
+      if (r && r.listen) { ui.listen.view = r.listen.view || "list"; ui.listen.listId = r.listen.listId || null; }
+    } catch (e) { /* ohne gespeicherte Ansicht starten */ }
+  }
+  function saveUi() {
+    try { localStorage.setItem(UIKEY, JSON.stringify({ einkauf: ui.einkauf, listen: { view: ui.listen.view, listId: ui.listen.listId } })); } catch (e) { /* egal */ }
+  }
+  let shownDay = "";
+  const hostTheme = root.getAttribute("data-theme");
+  function applyTheme() {
+    const t = db.settings.theme;
+    if (t === "light" || t === "dark") root.setAttribute("data-theme", t);
+    else if (hostTheme) root.setAttribute("data-theme", hostTheme);
+    else root.removeAttribute("data-theme");
+  }
+  let toastTimer;
+  function toast(msg) {
+    const el = $("toast"); el.textContent = msg; el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  }
+
+  // ---------- icons ----------
+  const I = {
+    trash: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+    back: '<svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
+    next: '<svg class="ico" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
+    plus: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
+    up: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+    down: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+    x: '<svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    check: '<svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    star: '<svg class="ico" viewBox="0 0 24 24"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8z"/></svg>',
+    clock: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>',
+    sun: '<svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></svg>',
+    repeat: '<svg class="ico" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>',
+    copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
+    pen: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+  };
+  const exTag = (o) => (o && o.ex ? '<span class="tag ex">Beispiel</span>' : "");
+  const confirmBox = (key, text, okAct, okLabel, id, calm) => ui.confirm === key ? `
+    <div class="confirm${calm ? " calm" : ""}" role="alert"><p>${text}</p>
+      <button class="btn-sec" data-act="confirm-cancel">Abbrechen</button>
+      <button class="btn-sec ${calm ? "primary" : "danger"}" data-act="${okAct}"${id ? ` data-id="${esc(id)}"` : ""}>${okLabel}</button>
+    </div>` : "";
+  const deptChips = (sel, act, id) => store().deptOrder.map((d) =>
+    `<button class="chip" data-act="${act}"${id ? ` data-id="${esc(id)}"` : ""} data-v="${esc(d)}" aria-pressed="${d === sel}">${esc(deptName(d))}</button>`).join("");
+
+  // ---------- quick add ----------
+  function qaPresent(ctx) {
+    if (!ctx) return new Set();
+    if (ctx.startsWith("list:")) { const l = findList(ctx.slice(5)); return new Set(l ? l.entries.map((e) => e.itemId) : []); }
+    if (ctx === "builder") return new Set(candidates().filter((c) => c.selected).map((c) => c.itemId));
+    if (ctx.startsWith("tour:")) { const t = findTour(ctx.slice(5)); return new Set(t ? t.lines.map((l) => l.itemId).filter(Boolean) : []); }
+    return new Set();
+  }
+  function qaMatches(name) {
+    const k = norm(name);
+    if (!k) return [];
+    const out = [];
+    db.items.forEach((i) => {
+      const n = norm(i.name);
+      const s = n === k ? 1000 : n.startsWith(k) ? 500 : n.split(" ").some((w) => w.startsWith(k)) ? 300 : n.includes(k) ? 100 : 0;
+      if (s) out.push([s + Math.min(i.uses || 0, 99), i]);
+    });
+    return out.sort((a, b) => b[0] - a[0]).slice(0, 6).map((x) => x[1]);
+  }
+  function qaHtml(ctx, ph) {
+    if (ui.qa.ctx !== ctx) ui.qa = { ctx, text: "", dept: null, deptOpen: false };
+    return `<div class="qa">
+      <div class="qa-row"><label class="sr" for="qa-input">${esc(ph)}</label>
+        <input id="qa-input" class="txt big" type="text" enterkeyhint="enter" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="${esc(ph)}" value="${esc(ui.qa.text)}" data-bind="qa">
+        <button class="icon-btn go" data-act="qa-submit" aria-label="${ctx === "cat" ? "Anlegen" : "Hinzufügen"}">${I.plus}</button></div>
+      <div id="qa-sug">${qaSugHtml()}</div>
+    </div>`;
+  }
+  function qaSugHtml() {
+    const ctx = ui.qa.ctx, p = parseQuick(ui.qa.text);
+    if (!p.name) {
+      if (ctx === "cat") return "";
+      const present = qaPresent(ctx);
+      const fr = db.items.filter((i) => !present.has(i.id)).sort((a, b) => (b.uses || 0) - (a.uses || 0) || byName(a.name, b.name)).slice(0, 8);
+      if (!fr.length) return `<p class="hint">Tippe einen Artikel, etwa „2 l Milch“ oder „500 g Hackfleisch“. Enter fügt hinzu.</p>`;
+      return `<div class="hint-h">Häufig</div><div class="freq">${fr.map((i) => `<button class="chip" data-act="qa-pick" data-id="${i.id}">${esc(i.name)}</button>`).join("")}</div>`;
+    }
+    const exact = findByName(p.name);
+    const qtyTxt = p.qty != null ? fmtQty(p.qty, p.unit) : "";
+    let h = "";
+    if (!exact) {
+      const d = ui.qa.dept || suggestDept(p.name);
+      h += `<div class="sug-new"><span class="sn">Neu: <b>${esc(cap(p.name))}</b>${qtyTxt ? ` · ${esc(qtyTxt)}` : ""}</span>
+        <button class="chip" data-act="qa-dept-open" aria-expanded="${ui.qa.deptOpen}" aria-label="Abteilung ändern: ${esc(deptName(d))}">${esc(deptName(d))}${I.down}</button></div>`;
+      if (ui.qa.deptOpen) h += `<div class="dept-pick">${deptChips(d, "qa-dept")}</div>`;
+    }
+    if (ctx !== "cat") {
+      const present = qaPresent(ctx);
+      qaMatches(p.name).forEach((i) => {
+        const inT = present.has(i.id);
+        h += `<button data-act="qa-pick" data-id="${i.id}"${inT ? " disabled" : ""}><span class="sn">${esc(i.name)}</span><span class="sd">${inT ? "schon drin" : esc(deptName(i.deptId))}</span></button>`;
+      });
+    }
+    const hint = ctx === "cat"
+      ? (exact ? "" : "Enter legt den Artikel im Katalog an.")
+      : exact ? `Enter fügt „${esc(exact.name)}“ hinzu.` : "Enter legt den Artikel neu an und fügt ihn hinzu.";
+    return (h ? `<div class="sug">${h}</div>` : "") + (hint ? `<p class="hint">${hint}</p>` : "");
+  }
+  function qaRefresh() {
+    const s = $("qa-sug"); if (s) s.innerHTML = qaSugHtml();
+    if (ui.qa.ctx === "cat") { const c = $("cat-list"); if (c) c.innerHTML = catListHtml(); }
+  }
+  function qaAdd(it, qty, unit) {
+    const ctx = ui.qa.ctx;
+    it.uses = (it.uses || 0) + 1; it.lastUsed = Date.now();
+    if (ctx.startsWith("list:")) {
+      const l = findList(ctx.slice(5)); if (!l) return;
+      l.entries.push({ itemId: it.id, qty: qty ?? null, unit: qty != null ? unit || "" : "", staple: false });
+    } else if (ctx === "builder") {
+      db.draft.extras = db.draft.extras.filter((x) => x.itemId !== it.id);
+      db.draft.extras.push({ itemId: it.id, qty: qty ?? null, unit: unit || "" });
+      db.draft.picks[it.id] = true;
+    } else if (ctx.startsWith("tour:")) {
+      const t = findTour(ctx.slice(5)); if (!t) return;
+      t.lines.push(lineFrom(it, qty, unit, "extra"));
+    }
+  }
+  function qaSubmit(pickId) {
+    const ctx = ui.qa.ctx, p = parseQuick(ui.qa.text);
+    let it = pickId ? findItem(pickId) : null, isNew = false;
+    if (!it) {
+      if (!p.name) return;
+      it = findByName(p.name);
+      if (!it) { it = createItem(p.name, ui.qa.dept || suggestDept(p.name), p.qty, p.unit); isNew = true; }
+    }
+    ui.qa = { ctx, text: "", dept: null, deptOpen: false };
+    if (ctx === "cat") {
+      ui.artikel.open = it.id; save(); render();
+      const el = $("it-" + it.id); if (el) el.scrollIntoView({ block: "center" });
+      toast(isNew ? `${it.name} angelegt · ${deptName(it.deptId)}` : `${it.name} gibt es schon`);
+      return;
+    }
+    if (!isNew && qaPresent(ctx).has(it.id)) { render("qa-input"); toast(`${it.name} ist schon drin`); return; }
+    qaAdd(it, p.qty, p.unit);
+    save(); render("qa-input");
+    toast(isNew ? `Neu: ${it.name} · ${deptName(it.deptId)}` : `${it.name} hinzugefügt`);
+  }
+
+  // ---------- tour planning ----------
+  const newDraft = (listIds, extras, name) => ({ name: name || "", listIds: listIds || [], picks: {}, extras: extras || [] });
+  function candidates() {
+    const d = db.draft; if (!d) return [];
+    const map = new Map();
+    const get = (id) => { let c = map.get(id); if (!c) { c = { itemId: id, sources: [], staple: false, carry: false, extra: false, qty: null, unit: "" }; map.set(id, c); } return c; };
+    d.listIds.forEach((lid) => {
+      const l = findList(lid); if (!l) return;
+      l.entries.forEach((e) => {
+        if (!findItem(e.itemId)) return;
+        const c = get(e.itemId); c.sources.push(l.name);
+        if (e.staple) c.staple = true;
+        if (c.qty == null && e.qty != null) { c.qty = e.qty; c.unit = e.unit || ""; }
+      });
+    });
+    db.carryOver.forEach((co) => {
+      if (!findItem(co.itemId)) return;
+      const c = get(co.itemId); c.carry = true;
+      if (c.qty == null && co.qty != null) { c.qty = co.qty; c.unit = co.unit || ""; }
+    });
+    d.extras.forEach((x) => {
+      if (!findItem(x.itemId)) return;
+      const c = get(x.itemId); c.extra = true;
+      if (x.qty != null) { c.qty = x.qty; c.unit = x.unit || ""; }
+    });
+    return [...map.values()].map((c) => {
+      const it = findItem(c.itemId);
+      if (c.qty == null) { c.qty = it.qty ?? null; c.unit = it.unit || ""; }
+      const def = c.staple || c.carry || c.extra;
+      return { ...c, item: it, selected: d.picks[c.itemId] ?? def };
+    });
+  }
+  function autoName(d) {
+    const names = d.listIds.map((id) => (findList(id) || {}).name).filter(Boolean);
+    return names.length ? names.join(" + ") : `Einkauf ${F_DS.format(new Date())}`;
+  }
+  const srcText = (c) => [c.carry ? "vom letzten Mal" : "", ...c.sources, c.staple ? "Stamm" : "", c.extra ? "Extra" : ""].filter(Boolean).join(" · ");
+  function buildTour(start) {
+    const d = db.draft; if (!d) return null;
+    const sel = candidates().filter((c) => c.selected);
+    if (!sel.length) return null;
+    const now = Date.now();
+    const t = {
+      id: uid(), name: d.name.trim() || autoName(d), status: start ? "active" : "planned", storeId: store().id, listIds: d.listIds.slice(),
+      createdAt: now, startedAt: start ? now : null, finishedAt: null, carried: false,
+      lines: sel.map((c) => ({ id: uid(), itemId: c.itemId, name: c.item.name, deptId: c.item.deptId, qty: c.qty, unit: c.unit,
+        source: c.carry && !c.sources.length && !c.extra ? "carry" : c.extra && !c.sources.length ? "extra" : "list",
+        from: c.sources.join(", "), checked: false, checkedAt: null })),
+    };
+    db.tours.push(t);
+    db.carryOver = [];
+    db.draft = null;
+    return t;
+  }
+
+  // ---------- wake lock ----------
+  const wake = { lock: null, supported: "wakeLock" in navigator, failed: false };
+  async function wakeOn() {
+    if (!db.settings.wake || !wake.supported || wake.lock || document.visibilityState !== "visible") { updWake(); return; }
+    try {
+      wake.lock = await navigator.wakeLock.request("screen");
+      wake.failed = false;
+      wake.lock.addEventListener("release", () => { wake.lock = null; updWake(); });
+    } catch (e) { wake.failed = true; wake.lock = null; }
+    updWake();
+  }
+  function wakeOff() {
+    if (wake.lock) { try { wake.lock.release(); } catch (e) { /* schon frei */ } }
+    wake.lock = null;
+  }
+  const wakeLabel = () => !db.settings.wake ? "Display normal" : wake.lock ? "Display bleibt an" : (!wake.supported || wake.failed) ? "Wachhalten nicht möglich" : "Display normal";
+  function updWake() {
+    const b = $("wake-chip"); if (!b) return;
+    b.lastElementChild.textContent = wakeLabel();
+    b.setAttribute("aria-pressed", String(!!wake.lock));
+  }
+  const inRun = () => { if (ui.tab !== "einkauf" || ui.einkauf.view !== "tour") return false; const t = findTour(ui.einkauf.tourId); return !!t && t.status === "active"; };
+  function syncWake() { if (inRun()) wakeOn(); else wakeOff(); }
+
+  // ---------- EINKAUF ----------
+  function vEinkauf() {
+    const e = ui.einkauf;
+    if (e.view === "builder" && db.draft) return vBuilder();
+    if (e.view === "tour") {
+      const t = findTour(e.tourId);
+      if (t) return t.status === "active" ? vRun(t) : t.status === "planned" ? vPlanned(t) : vDone(t);
+    }
+    e.view = "home";
+    return vHome();
+  }
+  function tourPreview(t) {
+    const names = groupByDept(t.lines, (l) => l.deptId).flatMap(([, rows]) => rows.map((l) => l.name));
+    return names.slice(0, 10).map(esc).join(", ") + (names.length > 10 ? ` und ${names.length - 10} weitere` : "");
+  }
+  const deptCount = (lines) => new Set(lines.map((l) => l.deptId)).size;
+  function vHome() {
+    const active = db.tours.filter((t) => t.status === "active");
+    const planned = db.tours.filter((t) => t.status === "planned").sort((a, b) => a.createdAt - b.createdAt);
+    const done = db.tours.filter((t) => t.status === "done").sort((a, b) => b.finishedAt - a.finishedAt).slice(0, 5);
+    const now = new Date();
+    const carry = db.carryOver.filter((c) => findItem(c.itemId));
+    const activeCard = (t) => {
+      const n = t.lines.filter((l) => l.checked).length;
+      return `<li class="tcard is-live">
+        <div class="tc-top"><div><div class="tc-name">${esc(t.name)}${exTag(t)}</div>
+          <div class="tc-meta">${n} von ${t.lines.length} im Wagen · seit ${fmtDur(Date.now() - t.startedAt)}</div></div><span class="tag live">Läuft</span></div>
+        <div class="prog"><i style="width:${t.lines.length ? (n / t.lines.length) * 100 : 0}%"></i></div>
+        <button class="btn-big primary" data-act="t-open" data-id="${t.id}">Weiter einkaufen${I.next}</button>
+      </li>`;
+    };
+    const plannedCard = (t) => `<li class="tcard">
+        <div class="tc-top"><div><div class="tc-name">${esc(t.name)}${exTag(t)}</div>
+          <div class="tc-meta">${t.lines.length} Artikel · ${deptCount(t.lines)} Abteilungen · ${esc(dayLabel(t.createdAt))} geplant</div></div>
+          <button class="icon-btn" data-act="ask" data-key="tour:${t.id}" aria-expanded="${ui.confirm === "tour:" + t.id}" aria-label="Tour ${esc(t.name)} löschen">${I.trash}</button></div>
+        <p class="preview">${tourPreview(t)}</p>
+        ${confirmBox("tour:" + t.id, `„${esc(t.name)}“ löschen? Die Listen bleiben unverändert.`, "t-del", "Löschen", t.id)}
+        <div class="row-actions"><button class="btn-sec" data-act="t-open" data-id="${t.id}">Ansehen</button><button class="btn-sec primary" data-act="t-start" data-id="${t.id}">Starten</button></div>
+      </li>`;
+    const planPanel = db.draft ? `<div class="panel">
+        <div class="sec-head"><h2 class="group">${esc(db.draft.name || autoName(db.draft))}</h2><span class="tag">Entwurf</span></div>
+        <p class="lead">Angefangene Tour mit ${candidates().filter((c) => c.selected).length} ausgewählten Artikeln.</p>
+        ${confirmBox("draft", "Entwurf verwerfen?", "b-discard", "Verwerfen")}
+        <div class="row-actions"><button class="btn-sec" data-act="ask" data-key="draft">Verwerfen</button><button class="btn-sec primary" data-act="b-continue">Weiter planen</button></div>
+      </div>`
+      : `<div class="panel">
+        <h2 class="group" style="margin:0">Neue Tour</h2>
+        ${carry.length ? `<div class="notice">${I.repeat}<span>Vom letzten Mal vorgemerkt: <b>${carry.map((c) => esc(c.name)).join(", ")}</b>. Sie sind in der nächsten Tour vorausgewählt.</span></div>` : ""}
+        ${db.lists.length ? `<div class="quick">${db.lists.map((l) => {
+          const st = l.entries.filter((e) => e.staple).length;
+          return `<button class="btn-sec" data-act="b-new" data-id="${l.id}"><span>${esc(l.name)}</span><span class="qm">${st ? `${st} Stamm` : `${l.entries.length} Artikel`}${I.next}</span></button>`;
+        }).join("")}</div>` : `<p class="lead">Lege im Tab Listen deine erste Liste an oder stelle die Tour frei zusammen.</p>`}
+        <button class="btn-big primary" data-act="b-new">${I.plus}Tour frei zusammenstellen</button>
+      </div>`;
+    return `<section class="view">
+      <div class="hello"><p class="eyebrow">${esc(F_LONG.format(now))}</p><h1 class="page-h">${esc(F_DM.format(now))}</h1></div>
+      ${hasExamples() ? `<div class="banner"><span>Du siehst Beispieldaten, damit du die App ausprobieren kannst.</span><button class="btn-sec" data-act="remove-examples">Beispiele entfernen</button></div>` : ""}
+      ${active.length || planned.length ? `<ul class="cards">${active.map(activeCard).join("")}${planned.map(plannedCard).join("")}</ul>` : ""}
+      ${planPanel}
+      ${done.length ? `<div class="daygroup"><h2 class="group">Zuletzt eingekauft</h2>${done.map((t) => {
+        const b = t.lines.filter((l) => l.checked).length;
+        return `<button class="erow" data-act="t-open" data-id="${t.id}"><span class="en">${esc(t.name)}</span><span class="et">${esc(dayLabel(t.finishedAt))}</span>
+          <span class="ep"><span class="pill">${b}/${t.lines.length}</span><span>${t.startedAt ? fmtDur(t.finishedAt - t.startedAt) : ""}</span>${t.ex ? '<span class="tag ex" style="margin:0">Beispiel</span>' : ""}</span></button>`;
+      }).join("")}</div>` : ""}
+    </section>`;
+  }
+
+  function vBuilder() {
+    const d = db.draft, cs = candidates(), sel = cs.filter((c) => c.selected);
+    const groups = groupByDept(cs, (c) => c.item.deptId);
+    return `<section class="view">
+      <button class="back-btn" data-act="to-home">${I.back}Einkauf</button>
+      <div class="hello"><p class="eyebrow">Tour planen</p><h1 class="page-h">Was kommt mit?</h1></div>
+      <div class="field"><label class="lbl" for="b-name">Name</label><input id="b-name" class="txt big" data-bind="b-name" value="${esc(d.name)}" placeholder="${esc(autoName(d))}" autocomplete="off"></div>
+      <div class="field"><span class="lbl">Listen</span>
+        ${db.lists.length ? `<div class="chipwrap">${db.lists.map((l) => `<button class="chip" data-act="b-list" data-id="${l.id}" aria-pressed="${d.listIds.includes(l.id)}">${esc(l.name)}<span class="cnt">${l.entries.length}</span></button>`).join("")}</div>`
+          : `<p class="lead">Noch keine Listen. Ergänze die Artikel einfach unten.</p>`}
+      </div>
+      ${db.carryOver.length ? `<div class="notice">${I.repeat}<span>${db.carryOver.length} vorgemerkte Artikel vom letzten Mal sind ausgewählt. Was du abwählst, wird mit dieser Tour verworfen.</span></div>` : ""}
+      <div class="field"><span class="lbl">Extras ergänzen</span>${qaHtml("builder", "Artikel hinzufügen")}</div>
+      <div class="sec-head"><h2 class="group">${sel.length} von ${cs.length} ausgewählt</h2>
+        ${cs.length ? `<div class="chipwrap"><button class="chip" data-act="b-set" data-v="all">Alle</button><button class="chip" data-act="b-set" data-v="def">Stamm</button><button class="chip" data-act="b-set" data-v="none">Keine</button></div>` : ""}</div>
+      ${cs.length ? `<div class="groups">${groups.map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.filter((r) => r.selected).length}/${rows.length}</span></div>
+        ${rows.sort((a, b) => byName(a.item.name, b.item.name)).map((c) => `<button class="irow pick" data-act="b-pick" data-id="${c.itemId}" aria-pressed="${c.selected}">
+          <span class="ring">${I.check}</span><span class="imain"><span class="in">${esc(c.item.name)}</span><span class="is">${esc(srcText(c))}</span></span><span class="iq">${esc(fmtQty(c.qty, c.unit))}</span></button>`).join("")}
+        </div>`).join("")}</div>`
+        : `<div class="empty">Wähle oben eine oder mehrere Listen. Stammartikel sind dann vorausgewählt, alles andere wählst du mit einem Tap dazu.</div>`}
+      <div class="actionbar">
+        <button class="btn-big ghost" data-act="b-save"${sel.length ? "" : " disabled"}>Für später</button>
+        <button class="btn-big primary" data-act="b-start"${sel.length ? "" : " disabled"}>Jetzt starten · ${sel.length}</button>
+      </div>
+    </section>`;
+  }
+
+  function vPlanned(t) {
+    const groups = groupByDept(t.lines, (l) => l.deptId);
+    return `<section class="view">
+      <button class="back-btn" data-act="to-home">${I.back}Einkauf</button>
+      <div class="field"><label class="lbl" for="t-name">Geplante Tour${t.ex ? " · Beispiel" : ""}</label><input id="t-name" class="txt big" data-bind="t-name" value="${esc(t.name)}" autocomplete="off"></div>
+      <p class="lead">${t.lines.length} Artikel in ${deptCount(t.lines)} Abteilungen. Die Tour ist eine Kopie, Änderungen hier wirken nicht auf deine Listen.</p>
+      <button class="btn-big primary" data-act="t-start" data-id="${t.id}"${t.lines.length ? "" : " disabled"}>Einkauf starten${I.next}</button>
+      <div class="field"><span class="lbl">Ergänzen</span>${qaHtml("tour:" + t.id, "Artikel ergänzen")}</div>
+      ${t.lines.length ? `<div class="groups">${groups.map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>
+        ${rows.map((l) => `<div class="lrow-wrap"><div class="lrow"><div class="lmain"><span class="in">${esc(l.name)}</span><span class="is">${esc([fmtQty(l.qty, l.unit), l.source === "carry" ? "vom letzten Mal" : l.from].filter(Boolean).join(" · "))}</span></div>
+          <button class="icon-btn plain" data-act="t-line-del" data-id="${l.id}" aria-label="${esc(l.name)} aus der Tour nehmen">${I.x}</button></div></div>`).join("")}</div>`).join("")}</div>`
+        : `<div class="empty">Die Tour ist leer. Ergänze Artikel über das Eingabefeld.</div>`}
+      ${ui.confirm === "tour-del" ? confirmBox("tour-del", `„${esc(t.name)}“ löschen?`, "t-del", "Löschen", t.id) : `<button class="btn-sec" data-act="ask" data-key="tour-del">${I.trash}Tour löschen</button>`}
+    </section>`;
+  }
+
+  const runRow = (l) => `<button class="irow${l.checked ? " is-done" : ""}" data-act="t-check" data-id="${l.id}" aria-pressed="${l.checked}">
+      <span class="ring">${I.check}</span><span class="imain"><span class="in">${esc(l.name)}</span>${!l.checked && l.source === "carry" ? '<span class="is">vom letzten Mal</span>' : ""}</span><span class="iq">${esc(fmtQty(l.qty, l.unit))}</span></button>`;
+  function vRun(t) {
+    const open = t.lines.filter((l) => !l.checked);
+    const done = t.lines.filter((l) => l.checked).sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0));
+    const pct = t.lines.length ? (done.length / t.lines.length) * 100 : 0;
+    let finish;
+    if (ui.confirm === "finish") {
+      finish = open.length
+        ? `<div class="confirm calm" role="alert"><p>${open.length} ${open.length === 1 ? "Artikel" : "Artikel"} nicht gekauft. Für die nächste Tour vormerken?</p>
+            <button class="btn-sec" data-act="confirm-cancel">Weiter einkaufen</button>
+            <button class="btn-sec" data-act="t-finish" data-v="0">Nicht vormerken</button>
+            <button class="btn-sec primary" data-act="t-finish" data-v="1">Vormerken</button></div>`
+        : `<div class="confirm calm" role="alert"><p>Alles im Wagen. Einkauf abschließen?</p>
+            <button class="btn-sec" data-act="confirm-cancel">Abbrechen</button><button class="btn-sec primary" data-act="t-finish" data-v="0">Abschließen</button></div>`;
+    } else finish = `<button class="btn-big ${open.length ? "ghost" : "primary"}" data-act="ask" data-key="finish">Einkauf abschließen</button>`;
+    return `<section class="view">
+      <div class="runhead">
+        <div class="rh-top"><button class="icon-btn plain" data-act="to-home" aria-label="Zur Übersicht">${I.back}</button>
+          <span class="rh-name">${esc(t.name)}</span><span class="rh-count">${done.length}<small>/${t.lines.length}</small></span></div>
+        <div class="prog" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="${t.lines.length}" aria-valuenow="${done.length}"><i style="width:${pct}%"></i></div>
+        <div class="rh-meta"><span>${I.clock}<span id="run-el">${fmtDur(Date.now() - t.startedAt)}</span></span>
+          <button class="chip" id="wake-chip" data-act="wake" aria-pressed="${!!wake.lock}">${I.sun}<span>${wakeLabel()}</span></button></div>
+      </div>
+      ${open.length ? `<div class="groups">${groupByDept(open, (l) => l.deptId).map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>${rows.map(runRow).join("")}</div>`).join("")}</div>`
+        : `<div class="alldone">${I.check}<b>Alles im Wagen</b><span>Schließe die Tour ab, dann landet sie in deinem Verlauf.</span></div>`}
+      ${ui.runAdd ? `<div class="field"><span class="lbl">Vergessenes ergänzen</span>${qaHtml("tour:" + t.id, "Artikel ergänzen")}</div>`
+        : `<button class="btn-sec" data-act="run-add">${I.plus}Vergessenes ergänzen</button>`}
+      ${done.length ? `<div class="dgroup"><div class="dg-h"><span>Im Wagen</span><span>${done.length}</span></div>${done.map(runRow).join("")}</div>` : ""}
+      <div class="actionbar">${finish}</div>
+    </section>`;
+  }
+
+  function vDone(t) {
+    const bought = t.lines.filter((l) => l.checked), missed = t.lines.filter((l) => !l.checked);
+    return `<section class="view">
+      <button class="back-btn" data-act="to-home">${I.back}Einkauf</button>
+      <div class="hello"><p class="eyebrow">Abgeschlossen · ${esc(dayLabel(t.finishedAt))}${t.ex ? " · Beispiel" : ""}</p><h1 class="page-h">${esc(t.name)}</h1></div>
+      <div class="sumline">
+        <div class="sum"><b>${bought.length}/${t.lines.length}</b><span>gekauft</span></div>
+        <div class="sum"><b>${t.startedAt ? esc(fmtDur(t.finishedAt - t.startedAt)) : "–"}</b><span>im Laden</span></div>
+        <div class="sum"><b>${missed.length}</b><span>${t.carried ? "vorgemerkt" : "nicht gekauft"}</span></div>
+      </div>
+      ${missed.length ? `<div class="panel"><h2 class="group" style="margin:0">Nicht gekauft</h2><ul class="rolist">${missed.map((l) => `<li><span>${esc(l.name)}</span><span>${esc(fmtQty(l.qty, l.unit))}</span></li>`).join("")}</ul>
+        <p class="hint">${t.carried ? "Diese Artikel waren für die nächste Tour vorgemerkt." : "Diese Artikel wurden nicht vorgemerkt."}</p></div>` : ""}
+      ${bought.length ? `<div class="panel"><h2 class="group" style="margin:0">Gekauft</h2>${groupByDept(bought, (l) => l.deptId).map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>
+        <ul class="rolist">${rows.map((l) => `<li><span>${esc(l.name)}</span><span>${esc(fmtQty(l.qty, l.unit))}</span></li>`).join("")}</ul></div>`).join("")}</div>` : ""}
+      <button class="btn-big primary" data-act="t-again" data-id="${t.id}">${I.repeat}Nochmal einkaufen</button>
+      ${ui.confirm === "tour-del" ? confirmBox("tour-del", `Tour „${esc(t.name)}“ aus dem Verlauf löschen?`, "t-del", "Löschen", t.id) : `<button class="btn-sec" data-act="ask" data-key="tour-del">${I.trash}Aus dem Verlauf löschen</button>`}
+    </section>`;
+  }
+
+  // ---------- LISTEN ----------
+  function vListen() {
+    const L = ui.listen;
+    if (L.view === "detail") { const l = findList(L.listId); if (l) return vList(l); }
+    L.view = "list";
+    const sugg = ["Wocheneinkauf", "Drogerie", "Getränke", "Party", "Vorrat", "Wochenmarkt"].filter((n) => !db.lists.some((l) => norm(l.name) === norm(n)));
+    const form = L.creating ? `<div class="panel">
+        <div class="field"><label class="lbl" for="nl-name">Name der Liste</label><input id="nl-name" class="txt big" data-bind="nl-name" value="${esc(L.newName)}" placeholder="z. B. Wocheneinkauf" autocomplete="off" enterkeyhint="done"></div>
+        ${sugg.length ? `<div class="chipwrap">${sugg.slice(0, 5).map((n) => `<button class="chip" data-act="l-sugg" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+        ${L.err ? `<p class="err">${esc(L.err)}</p>` : ""}
+        <div class="row-actions"><button class="btn-sec" data-act="l-new-cancel">Abbrechen</button><button class="btn-sec primary" data-act="l-create">Anlegen</button></div>
+      </div>` : `<button class="btn-big primary" data-act="l-new">${I.plus}Neue Liste</button>`;
+    return `<section class="view">
+      <h1 class="page-h">Listen</h1>
+      <p class="lead">Listen sind deine Vorlagen. Eine Tour kopiert ihre Artikel, Stammartikel sind dabei vorausgewählt.</p>
+      ${form}
+      ${db.lists.length ? `<ul class="cards">${db.lists.map((l) => {
+        const st = l.entries.filter((e) => e.staple);
+        const names = [...st, ...l.entries.filter((e) => !e.staple)].map((e) => findItem(e.itemId)).filter(Boolean).map((i) => i.name);
+        const stN = st.length;
+        return `<li class="tcard">
+          <div class="tc-top"><div><div class="tc-name">${esc(l.name)}${exTag(l)}</div><div class="tc-meta">${l.entries.length} Artikel · ${st.length} Stammartikel</div></div>
+            <button class="icon-btn" data-act="ask" data-key="list:${l.id}" aria-expanded="${ui.confirm === "list:" + l.id}" aria-label="Liste ${esc(l.name)} löschen">${I.trash}</button></div>
+          ${names.length ? `<p class="preview">${names.slice(0, 12).map((n, i) => (i < stN ? `<b>${esc(n)}</b>` : esc(n))).join(", ")}${names.length > 12 ? " …" : ""}</p>` : `<p class="preview">Noch leer.</p>`}
+          ${confirmBox("list:" + l.id, `Liste „${esc(l.name)}“ löschen? Die Artikel bleiben im Katalog, geplante Touren bleiben erhalten.`, "l-del", "Löschen", l.id)}
+          <div class="row-actions"><button class="btn-sec" data-act="l-open" data-id="${l.id}">Bearbeiten</button><button class="btn-sec primary" data-act="b-new" data-id="${l.id}"${l.entries.length ? "" : " disabled"}>Tour planen</button></div>
+        </li>`;
+      }).join("")}</ul>` : (L.creating ? "" : `<div class="empty">Noch keine Liste. Typisch sind „Wocheneinkauf“ für jede Woche und „Drogerie“ für alle paar Wochen.</div>`)}
+    </section>`;
+  }
+  function vList(l) {
+    const rows = l.entries.map((e) => ({ e, it: findItem(e.itemId) })).filter((r) => r.it);
+    const st = l.entries.filter((e) => e.staple).length;
+    return `<section class="view">
+      <button class="back-btn" data-act="l-back">${I.back}Listen</button>
+      <div class="field"><label class="lbl" for="l-name">Liste${l.ex ? " · Beispiel" : ""}</label><input id="l-name" class="txt big" data-bind="l-name" data-id="${l.id}" value="${esc(l.name)}" autocomplete="off"></div>
+      <p class="lead">${rows.length} Artikel · ${st} Stammartikel</p>
+      ${qaHtml("list:" + l.id, "Artikel hinzufügen")}
+      <p class="hint">${I.star} Stern = Stammartikel, bei jeder neuen Tour vorausgewählt. Tippe auf einen Artikel für Menge und Abteilung.</p>
+      ${rows.length ? `<div class="groups">${groupByDept(rows, (r) => r.it.deptId).map(([dep, rs]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rs.length}</span></div>
+        ${rs.sort((a, b) => byName(a.it.name, b.it.name)).map(({ e, it }) => listRow(e, it)).join("")}</div>`).join("")}</div>`
+        : `<div class="empty">Die Liste ist leer. Tippe oben einen Artikel ein oder wähle einen häufigen aus.</div>`}
+      ${rows.length ? `<button class="btn-big primary" data-act="b-new" data-id="${l.id}">Tour mit dieser Liste planen${I.next}</button>` : ""}
+    </section>`;
+  }
+  function listRow(e, it) {
+    const open = ui.listen.edit === it.id;
+    const q = e.qty != null ? fmtQty(e.qty, e.unit) : fmtQty(it.qty, it.unit);
+    return `<div class="lrow-wrap"><div class="lrow">
+        <button class="star" data-act="l-staple" data-id="${it.id}" aria-pressed="${!!e.staple}" aria-label="${esc(it.name)} als Stammartikel">${I.star}</button>
+        <button class="lmain" data-act="l-edit" data-id="${it.id}" aria-expanded="${open}"><span class="in">${esc(it.name)}</span><span class="is">${q ? esc(q) : "Menge offen"}${e.staple ? " · Stamm" : ""}</span></button>
+        <button class="icon-btn plain" data-act="l-remove" data-id="${it.id}" aria-label="${esc(it.name)} aus der Liste nehmen">${I.x}</button>
+      </div>
+      ${open ? `<div class="ledit">
+        <div class="two"><div class="field"><label class="lbl" for="le-q-${it.id}">Menge</label><input id="le-q-${it.id}" class="txt" inputmode="decimal" data-bind="le-qty" data-id="${it.id}" value="${e.qty != null ? esc(numStr(e.qty)) : ""}" placeholder="${it.qty != null ? esc(numStr(it.qty)) : "–"}"></div>
+          <div class="field"><label class="lbl" for="le-u-${it.id}">Einheit</label><input id="le-u-${it.id}" class="txt" list="units" data-bind="le-unit" data-id="${it.id}" value="${esc(e.qty != null ? e.unit : "")}" placeholder="${esc(it.unit || "–")}" autocomplete="off"></div></div>
+        <p class="hint">Leer lassen für die Standardmenge aus dem Katalog.</p>
+        <span class="lbl">Abteilung · gilt überall</span><div class="chipwrap">${deptChips(it.deptId, "item-dept", it.id)}</div>
+      </div>` : ""}
+    </div>`;
+  }
+
+  // ---------- ARTIKEL ----------
+  function vArtikel() {
+    return `<section class="view">
+      <h1 class="page-h">Artikel</h1>
+      <p class="lead">${db.items.length} Artikel im Katalog. Jeder Artikel wird einmal angelegt und steht dann in allen Listen und Touren zur Verfügung.</p>
+      ${qaHtml("cat", "Suchen oder neu anlegen")}
+      <div id="cat-list">${catListHtml()}</div>
+    </section>`;
+  }
+  function catListHtml() {
+    const k = norm(parseQuick(ui.qa.text).name || ui.qa.text);
+    const items = db.items.filter((i) => !k || norm(i.name).includes(k));
+    if (!items.length) return k ? `<div class="empty">Kein Artikel passt zu „${esc(ui.qa.text)}“.</div>` : `<div class="empty">Der Katalog ist leer. Tippe oben einen Namen ein, um den ersten Artikel anzulegen.</div>`;
+    return `<div class="groups">${groupByDept(items, (i) => i.deptId).map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>
+      ${rows.sort((a, b) => byName(a.name, b.name)).map(catRow).join("")}</div>`).join("")}</div>`;
+  }
+  function catRow(it) {
+    const open = ui.artikel.open === it.id, n = usedInLists(it.id);
+    const meta = [fmtQty(it.qty, it.unit), n ? `in ${n} ${n === 1 ? "Liste" : "Listen"}` : "in keiner Liste"].filter(Boolean).join(" · ");
+    return `<div class="lrow-wrap" id="it-${it.id}">
+      <button class="crow" data-act="c-open" data-id="${it.id}" aria-expanded="${open}"><span class="imain"><span class="in">${esc(it.name)}${exTag(it)}</span><span class="is">${esc(meta)}</span></span>${I.down}</button>
+      ${open ? `<div class="ledit">
+        <div class="field"><label class="lbl" for="it-n-${it.id}">Name</label><input id="it-n-${it.id}" class="txt" data-bind="it-name" data-id="${it.id}" value="${esc(it.name)}" autocomplete="off"></div>
+        <div class="two"><div class="field"><label class="lbl" for="it-q-${it.id}">Standardmenge</label><input id="it-q-${it.id}" class="txt" inputmode="decimal" data-bind="it-qty" data-id="${it.id}" value="${it.qty != null ? esc(numStr(it.qty)) : ""}" placeholder="–"></div>
+          <div class="field"><label class="lbl" for="it-u-${it.id}">Einheit</label><input id="it-u-${it.id}" class="txt" list="units" data-bind="it-unit" data-id="${it.id}" value="${esc(it.unit)}" placeholder="–" autocomplete="off"></div></div>
+        <span class="lbl">Abteilung</span><div class="chipwrap">${deptChips(it.deptId, "item-dept", it.id)}</div>
+        ${confirmBox("item:" + it.id, n ? `„${esc(it.name)}“ löschen und aus ${n} ${n === 1 ? "Liste" : "Listen"} entfernen? Bisherige Touren behalten ihn.` : `„${esc(it.name)}“ löschen? Bisherige Touren behalten ihn.`, "c-del", "Löschen", it.id)}
+        <div class="row-actions"><button class="btn-sec" data-act="ask" data-key="item:${it.id}">${I.trash}Löschen</button><button class="btn-sec primary" data-act="c-open" data-id="${it.id}">Fertig</button></div>
+      </div>` : ""}
+    </div>`;
+  }
+
+  // ---------- LADEN ----------
+  function vLaden() {
+    const order = store().deptOrder;
+    const count = (id) => db.items.filter((i) => i.deptId === id).length;
+    return `<section class="view">
+      <h1 class="page-h">Ladenreihenfolge</h1>
+      <p class="lead">Ordne die Abteilungen so, wie du durch deinen Laden gehst. Touren zeigen die Artikel in genau dieser Reihenfolge.</p>
+      <ol class="dlist">${order.map((id, i) => {
+        const editing = ui.laden.edit === id;
+        return `<li class="drow-wrap"><div class="drow">
+          <span class="idx">${i + 1}</span>
+          <div class="dn">${editing ? `<label class="sr" for="d-name">Name der Abteilung</label><input id="d-name" class="txt" data-bind="d-name" data-id="${id}" value="${esc(deptName(id))}" autocomplete="off" enterkeyhint="done">`
+            : `<button class="dname" data-act="d-rename" data-id="${id}" aria-label="${esc(deptName(id))} umbenennen">${esc(deptName(id))}</button>`}<small>${count(id)} Artikel</small></div>
+          ${editing ? `<button class="icon-btn go" data-act="d-done" aria-label="Umbenennen fertig">${I.check}</button>`
+            : `<button class="icon-btn plain" data-act="d-move" data-id="${id}" data-d="-1"${i === 0 ? " disabled" : ""} aria-label="${esc(deptName(id))} nach oben">${I.up}</button>
+               <button class="icon-btn plain" data-act="d-move" data-id="${id}" data-d="1"${i === order.length - 1 ? " disabled" : ""} aria-label="${esc(deptName(id))} nach unten">${I.down}</button>
+               ${id === "sonst" ? `<span style="width:44px;flex:none"></span>` : `<button class="icon-btn plain" data-act="ask" data-key="dept:${id}" aria-label="${esc(deptName(id))} löschen">${I.trash}</button>`}`}
+        </div>
+        ${confirmBox("dept:" + id, `„${esc(deptName(id))}“ löschen? ${count(id)} Artikel wandern nach Sonstiges.`, "d-del", "Löschen", id)}</li>`;
+      }).join("")}</ol>
+      <div class="panel">
+        <label class="lbl" for="nd-name">Abteilung hinzufügen</label>
+        <div class="qa-row"><input id="nd-name" class="txt" data-bind="nd-name" value="${esc(ui.laden.newName)}" placeholder="z. B. Bio-Regal" autocomplete="off" enterkeyhint="done"><button class="btn-sec primary" data-act="d-add">Hinzufügen</button></div>
+      </div>
+      ${ui.confirm === "d-reset" ? confirmBox("d-reset", "Standardreihenfolge wiederherstellen? Eigene Abteilungen kommen vor Sonstiges.", "d-reset", "Wiederherstellen", null, true)
+        : `<button class="btn-sec" data-act="ask" data-key="d-reset">${I.repeat}Standardreihenfolge</button>`}
+    </section>`;
+  }
+
+  // ---------- EINSTELLUNGEN ----------
+  function exportData() {
+    const { schema, departments, stores, items, lists, tours, carryOver, draft, settings } = db;
+    return { app: "Marktwerk", schema, exportedAt: new Date().toISOString(), departments, stores, items, lists, tours, carryOver, draft, settings };
+  }
+  // Prüft eingefügten Text: liefert die normalisierten Daten oder null
+  function parseBackup(text) {
+    let d = null;
+    try { d = JSON.parse(String(text || "").trim()); } catch (e) { return null; }
+    if (!d || typeof d !== "object" || Array.isArray(d)) return null;
+    if (d.app !== undefined && d.app !== "Marktwerk") return null;
+    if (!Array.isArray(d.items) || !Array.isArray(d.lists) || !Array.isArray(d.tours)) return null;
+    return normalize(d);
+  }
+  const backupSummary = (d) => `${d.items.length} Artikel, ${d.lists.length} Listen, ${d.tours.length} Touren`;
+  function vEinst() {
+    const th = db.settings.theme;
+    return `<section class="view">
+      <div class="panel">
+        <div class="set-row"><span class="lbl">Darstellung</span>
+          <div class="seg" role="radiogroup" aria-label="Darstellung">
+            ${[["system", "System"], ["light", "Hell"], ["dark", "Dunkel"]].map(([v, l]) => `<button role="radio" aria-checked="${th === v}" data-act="theme" data-v="${v}">${l}</button>`).join("")}
+          </div></div>
+        <div class="set-row"><label class="switch-row" for="s-wake"><span class="sw-text"><span class="sw-title">Bildschirm wach halten</span>
+          <span class="sw-sub">Während einer laufenden Tour bleibt das Display an, sofern iOS es erlaubt${wake.supported ? "" : ". Diese iOS-Version unterstützt das nicht"}.</span></span>
+          <input type="checkbox" class="switch" id="s-wake" data-bind="s-wake"${db.settings.wake ? " checked" : ""}></label></div>
+      </div>
+      <h2 class="group">Daten & Datenschutz</h2>
+      <div class="panel">
+        <div class="set-row">
+          <p>Alles bleibt auf diesem Gerät. Kein Account, kein Server. Die Daten liegen im Speicher dieser App auf dem Gerät. Wer die App vom Home-Bildschirm löscht, löscht damit auch Listen, Artikel und Touren. Lege deshalb ab und zu eine Sicherung an.</p>
+          ${storageOk ? "" : `<p class="err">Der Speicher ist gerade nicht verfügbar, etwa im privaten Modus. Änderungen gehen beim Schließen verloren.</p>`}
+          <div class="kv"><span>Artikel</span><span>${db.items.length}</span><span>Listen</span><span>${db.lists.length}</span><span>Touren</span><span>${db.tours.length}</span><span>Abteilungen</span><span>${db.departments.length}</span></div>
+        </div>
+        <div class="set-row">
+          ${hasExamples() ? `<p>Die Beispieldaten sind markiert und lassen sich entfernen, ohne deine eigenen Artikel und Listen zu berühren.</p>
+            <button class="btn-sec" data-act="remove-examples">Beispieldaten entfernen</button>`
+          : `<p>Lädt drei Listen, rund 40 Artikel, eine geplante und zwei abgeschlossene Touren zum Ausprobieren.</p>
+            <button class="btn-sec" data-act="load-examples">Beispieldaten laden</button>`}
+        </div>
+        <div class="set-row"><span class="lbl">Sicherung</span>
+          <p>Kopiert alle Daten als Text (JSON). Bewahre ihn z. B. in Notizen auf und füge ihn hier, im Artefakt oder auf einem anderen Gerät wieder ein. Das Format eignet sich auch für die Übernahme in die Flutter-App.</p>
+          <div class="row-actions"><button class="btn-sec" data-act="backup-copy">${I.copy}Sicherung kopieren</button><button class="btn-sec" data-act="backup-open" aria-expanded="${ui.backup === "paste"}">Sicherung einfügen</button></div>
+          ${ui.backup === "show" ? `<label class="sr" for="bk-out">Sicherung als Text</label><textarea id="bk-out" class="txt" readonly>${esc(JSON.stringify(exportData()))}</textarea><p class="hint">Kopieren hat nicht automatisch geklappt. Der Text ist markiert, kopiere ihn von Hand.</p>` : ""}
+          ${ui.backup === "paste" ? `<label class="sr" for="bk-in">Sicherung einfügen</label><textarea id="bk-in" class="txt" data-bind="bk-in" placeholder="Sicherung hier einfügen" autocomplete="off" spellcheck="false">${esc(ui.bkText)}</textarea>
+            ${ui.bkErr ? `<p class="err">${esc(ui.bkErr)}</p>` : ""}
+            ${ui.confirm === "restore" ? confirmBox("restore", `Sicherung mit ${esc(backupSummary(parseBackup(ui.bkText)))} gefunden. Alle aktuellen Daten durch die Sicherung ersetzen?`, "restore-final", "Ersetzen")
+            : `<button class="btn-sec primary" data-act="restore">Prüfen und wiederherstellen</button>`}` : ""}
+        </div>
+        <div class="set-row">
+          ${ui.confirm === "wipe" ? confirmBox("wipe", "Alle Artikel, Listen und Touren endgültig löschen? Die Ladenreihenfolge bleibt.", "wipe-final", "Alles löschen")
+          : `<button class="btn-sec" data-act="ask" data-key="wipe">${I.trash}Alle Daten löschen</button>`}
+        </div>
+      </div>
+      <h2 class="group">Über</h2>
+      <div class="panel"><div class="kv"><span>App</span><span>Marktwerk</span><span>Version</span><span>1.0 · Offline-App</span><span>Datenmodell</span><span>Schema ${db.schema}</span></div>
+        <p class="muted small" style="margin:0">Katalog, Listen und Touren sind getrennt gespeichert und über feste IDs verbunden. Speedrun mit Bestzeiten und Rezepte folgen in späteren Versionen.</p></div>
+    </section>`;
+  }
+
+  // ---------- render ----------
+  const RENDER = { einkauf: vEinkauf, listen: vListen, artikel: vArtikel, laden: vLaden, einstellungen: vEinst };
+  function render(focusId) {
+    shownDay = new Date().toDateString();
+    const html = RENDER[ui.tab]();
+    $("viewTitle").textContent = inRun() ? "Im Laden" : ui.tab === "einkauf" && ui.einkauf.view === "builder" ? "Tour planen" : TITLES[ui.tab];
+    document.querySelectorAll(".tabbar a").forEach((a) => { if (a.dataset.view === ui.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    $("main").innerHTML = html;
+    saveUi(); syncWake();
+    if (focusId) {
+      const el = $(focusId);
+      if (el) { try { el.focus({ preventScroll: true }); const n = el.value.length; el.setSelectionRange(n, n); } catch (e) { /* nicht fokussierbar */ } }
+    }
+    if (ui.backup === "show") { const j = $("bk-out"); if (j) { try { j.focus({ preventScroll: true }); j.select(); } catch (e) { /* egal */ } } }
+  }
+  const top = () => window.scrollTo(0, 0);
+  function go(tab) {
+    if (ui.tab === tab) { render(); top(); return; }
+    if (location.hash !== "#" + tab) location.hash = tab; else { ui.tab = tab; render(); top(); }
+  }
+  function fromHash() {
+    const h = location.hash.slice(1);
+    ui.tab = VIEWS.includes(h) ? h : "einkauf";
+    ui.confirm = null;
+    render(); top();
+  }
+  function openTour(id) { ui.einkauf = { view: "tour", tourId: id }; ui.confirm = null; ui.runAdd = false; go("einkauf"); }
+  const curTour = () => findTour(ui.einkauf.tourId);
+  const curList = () => findList(ui.listen.listId);
+
+  // ---------- actions ----------
+  const ACT = {
+    "confirm-cancel"() { ui.confirm = null; render(); },
+    ask(_, b) { ui.confirm = ui.confirm === b.dataset.key ? null : b.dataset.key; render(); },
+    theme(_, b) { db.settings.theme = b.dataset.v; save(); applyTheme(); render(); },
+    "remove-examples"() { removeExamples(); save(); ui.confirm = null; render(); toast("Beispieldaten entfernt"); },
+    "load-examples"() { addExamples(db); save(); render(); toast("Beispieldaten geladen"); },
+    "wipe-final"() {
+      db = { ...blank(), departments: db.departments, stores: db.stores, settings: db.settings };
+      save(); ui.confirm = null; ui.einkauf = { view: "home", tourId: null }; ui.listen.view = "list"; render(); toast("Alle Daten gelöscht");
+    },
+    "backup-copy"() {
+      const txt = JSON.stringify(exportData());
+      const fail = () => { ui.backup = "show"; ui.confirm = null; render(); };
+      try {
+        navigator.clipboard.writeText(txt).then(() => { ui.backup = null; render(); toast("Sicherung kopiert"); }, fail);
+      } catch (e) { fail(); }
+    },
+    "backup-open"() { ui.backup = ui.backup === "paste" ? null : "paste"; ui.bkErr = ""; ui.confirm = null; render(ui.backup === "paste" ? "bk-in" : undefined); },
+    restore() {
+      const d = parseBackup(ui.bkText);
+      ui.bkErr = !ui.bkText.trim() ? "Füge zuerst den Text der Sicherung ein."
+        : d ? "" : "Das ist keine gültige Marktwerk-Sicherung. Kopiere den Text vollständig und füge ihn erneut ein.";
+      ui.confirm = d ? "restore" : null; render();
+    },
+    "restore-final"() {
+      const d = parseBackup(ui.bkText); if (!d) return;
+      db = d; save(); applyTheme();
+      ui.backup = null; ui.bkText = ""; ui.bkErr = ""; ui.confirm = null;
+      ui.einkauf = { view: "home", tourId: null }; ui.listen.view = "list"; ui.listen.edit = null; ui.artikel.open = null;
+      render(); toast(`Sicherung wiederhergestellt · ${backupSummary(db)}`);
+    },
+
+    // quick add
+    "qa-submit"() { qaSubmit(); },
+    "qa-pick"(id) { qaSubmit(id); },
+    "qa-dept-open"() { ui.qa.deptOpen = !ui.qa.deptOpen; qaRefresh(); },
+    "qa-dept"(_, b) { ui.qa.dept = b.dataset.v; ui.qa.deptOpen = false; qaRefresh(); const i = $("qa-input"); if (i) i.focus({ preventScroll: true }); },
+
+    // planning
+    "b-new"(id) {
+      const l = id ? findList(id) : null;
+      db.draft = newDraft(l ? [l.id] : []);
+      save(); ui.einkauf = { view: "builder", tourId: null }; ui.confirm = null; go("einkauf");
+    },
+    "b-continue"() { ui.einkauf.view = "builder"; ui.confirm = null; render(); top(); },
+    "b-discard"() { db.draft = null; save(); ui.confirm = null; ui.einkauf.view = "home"; render(); toast("Entwurf verworfen"); },
+    "b-list"(id) {
+      const d = db.draft, i = d.listIds.indexOf(id);
+      if (i >= 0) d.listIds.splice(i, 1); else d.listIds.push(id);
+      save(); render();
+    },
+    "b-pick"(id) {
+      const c = candidates().find((x) => x.itemId === id); if (!c) return;
+      db.draft.picks[id] = !c.selected; save(); render();
+    },
+    "b-set"(_, b) {
+      const v = b.dataset.v;
+      db.draft.picks = {};
+      if (v !== "def") candidates().forEach((c) => { db.draft.picks[c.itemId] = v === "all"; });
+      save(); render();
+    },
+    "b-save"() { const t = buildTour(false); if (!t) return; save(); ui.einkauf = { view: "home", tourId: null }; render(); top(); toast(`„${t.name}“ geplant · ${t.lines.length} Artikel`); },
+    "b-start"() { const t = buildTour(true); if (!t) return; save(); ui.einkauf = { view: "tour", tourId: t.id }; ui.confirm = null; render(); top(); },
+
+    // tours
+    "to-home"() { ui.einkauf.view = "home"; ui.confirm = null; ui.runAdd = false; render(); top(); },
+    "t-open"(id) { openTour(id); },
+    "t-start"(id) {
+      const t = findTour(id); if (!t || !t.lines.length) return;
+      t.status = "active"; t.startedAt = Date.now(); save();
+      ui.einkauf = { view: "tour", tourId: id }; ui.confirm = null; ui.runAdd = false; go("einkauf");
+    },
+    "t-line-del"(id) { const t = curTour(); if (!t) return; t.lines = t.lines.filter((l) => l.id !== id); save(); render(); },
+    "t-del"(id) {
+      const t = findTour(id); db.tours = db.tours.filter((x) => x.id !== id); save();
+      ui.confirm = null; if (ui.einkauf.tourId === id) ui.einkauf = { view: "home", tourId: null };
+      render(); top(); toast(t ? `„${t.name}“ gelöscht` : "Tour gelöscht");
+    },
+    "t-check"(id) {
+      const t = curTour(); const l = t && t.lines.find((x) => x.id === id);
+      if (!l || t.status !== "active") return;
+      l.checked = !l.checked; l.checkedAt = l.checked ? Date.now() : null;
+      ui.confirm = null; save(); render();
+      try { if (l.checked && navigator.vibrate) navigator.vibrate(8); } catch (e) { /* kein Vibrieren */ }
+    },
+    "run-add"() { ui.runAdd = true; render("qa-input"); },
+    wake() {
+      db.settings.wake = !db.settings.wake; save();
+      if (db.settings.wake) wakeOn(); else { wakeOff(); updWake(); }
+      if (db.settings.wake && (!wake.supported)) toast("Diese iOS-Version kann das Display nicht wach halten");
+    },
+    "t-finish"(_, b) {
+      const t = curTour(); if (!t) return;
+      const carry = b.dataset.v === "1";
+      const open = t.lines.filter((l) => !l.checked);
+      t.status = "done"; t.finishedAt = Date.now(); t.carried = carry && open.length > 0;
+      if (carry) open.forEach((l) => {
+        if (!l.itemId || !findItem(l.itemId) || db.carryOver.some((c) => c.itemId === l.itemId)) return;
+        db.carryOver.push({ itemId: l.itemId, name: l.name, deptId: l.deptId, qty: l.qty, unit: l.unit, fromTourId: t.id, at: t.finishedAt, ex: !!t.ex });
+      });
+      t.lines.filter((l) => l.checked).forEach((l) => { const it = findItem(l.itemId); if (it) { it.uses = (it.uses || 0) + 1; it.lastUsed = t.finishedAt; } });
+      save(); ui.confirm = null; ui.runAdd = false; render(); top();
+      toast(`Abgeschlossen · ${fmtDur(t.finishedAt - t.startedAt)}${t.carried ? ` · ${open.length} vorgemerkt` : ""}`);
+    },
+    "t-again"(id) {
+      const t = findTour(id); if (!t) return;
+      db.draft = newDraft([], t.lines.filter((l) => findItem(l.itemId)).map((l) => ({ itemId: l.itemId, qty: l.qty, unit: l.unit })), t.name);
+      save(); ui.einkauf = { view: "builder", tourId: null }; ui.confirm = null; render(); top();
+    },
+
+    // lists
+    "l-new"() { ui.listen.creating = true; ui.listen.newName = ""; ui.listen.err = ""; render("nl-name"); },
+    "l-new-cancel"() { ui.listen.creating = false; ui.listen.err = ""; render(); },
+    "l-sugg"(_, b) { ui.listen.newName = b.dataset.v; ACT["l-create"](); },
+    "l-create"() {
+      const n = ui.listen.newName.trim();
+      if (!n) { ui.listen.err = "Gib der Liste einen Namen."; render("nl-name"); return; }
+      const l = { id: uid(), name: n, createdAt: Date.now(), ex: false, entries: [] };
+      db.lists.push(l); save();
+      ui.listen = { ...ui.listen, view: "detail", listId: l.id, creating: false, newName: "", err: "", edit: null };
+      render("qa-input"); top(); toast(`Liste „${n}“ angelegt`);
+    },
+    "l-open"(id) { ui.listen.view = "detail"; ui.listen.listId = id; ui.listen.edit = null; ui.confirm = null; render(); top(); },
+    "l-back"() { ui.listen.view = "list"; ui.listen.edit = null; ui.confirm = null; render(); top(); },
+    "l-del"(id) {
+      const l = findList(id); db.lists = db.lists.filter((x) => x.id !== id);
+      if (db.draft) db.draft.listIds = db.draft.listIds.filter((x) => x !== id);
+      save(); ui.confirm = null; render(); toast(l ? `„${l.name}“ gelöscht` : "Liste gelöscht");
+    },
+    "l-staple"(id) { const l = curList(); const e = l && l.entries.find((x) => x.itemId === id); if (!e) return; e.staple = !e.staple; save(); render(); },
+    "l-edit"(id) { ui.listen.edit = ui.listen.edit === id ? null : id; render(); },
+    "l-remove"(id) {
+      const l = curList(); if (!l) return; const it = findItem(id);
+      l.entries = l.entries.filter((e) => e.itemId !== id); if (ui.listen.edit === id) ui.listen.edit = null;
+      save(); render(); toast(`${it ? it.name : "Artikel"} entfernt`);
+    },
+    "item-dept"(id, b) {
+      const it = findItem(id); if (!it) return;
+      it.deptId = b.dataset.v;
+      db.tours.forEach((t) => { if (t.status !== "done") t.lines.forEach((l) => { if (l.itemId === id) l.deptId = it.deptId; }); });
+      save(); render(); toast(`${it.name} → ${deptName(it.deptId)}`);
+    },
+
+    // catalog
+    "c-open"(id) { ui.artikel.open = ui.artikel.open === id ? null : id; ui.confirm = null; render(); },
+    "c-del"(id) {
+      const it = findItem(id); if (!it) return;
+      db.items = db.items.filter((i) => i.id !== id);
+      db.lists.forEach((l) => { l.entries = l.entries.filter((e) => e.itemId !== id); });
+      db.carryOver = db.carryOver.filter((c) => c.itemId !== id);
+      if (db.draft) db.draft.extras = db.draft.extras.filter((x) => x.itemId !== id);
+      save(); ui.confirm = null; ui.artikel.open = null; render(); toast(`${it.name} gelöscht`);
+    },
+
+    // store order
+    "d-move"(id, b) {
+      const o = store().deptOrder, i = o.indexOf(id), j = i + Number(b.dataset.d);
+      if (i < 0 || j < 0 || j >= o.length) return;
+      [o[i], o[j]] = [o[j], o[i]]; save(); ui.confirm = null; render();
+    },
+    "d-rename"(id) { ui.laden.edit = id; ui.confirm = null; render("d-name"); },
+    "d-done"() {
+      const d = db.departments.find((x) => x.id === ui.laden.edit);
+      if (d && !d.name.trim()) d.name = (DEFAULT_DEPTS.find((x) => x[0] === d.id) || [, "Abteilung"])[1];
+      ui.laden.edit = null; save(); render();
+    },
+    "d-del"(id) {
+      if (id === "sonst") return;
+      const name = deptName(id);
+      db.items.forEach((i) => { if (i.deptId === id) i.deptId = "sonst"; });
+      db.tours.forEach((t) => t.lines.forEach((l) => { if (l.deptId === id) l.deptId = "sonst"; }));
+      db.carryOver.forEach((c) => { if (c.deptId === id) c.deptId = "sonst"; });
+      db.departments = db.departments.filter((d) => d.id !== id);
+      db.stores.forEach((s) => { s.deptOrder = s.deptOrder.filter((x) => x !== id); });
+      save(); ui.confirm = null; render(); toast(`„${name}“ gelöscht`);
+    },
+    "d-add"() {
+      const n = ui.laden.newName.trim(); if (!n) { $("nd-name").focus(); return; }
+      if (db.departments.some((d) => norm(d.name) === norm(n))) { toast(`„${n}“ gibt es schon`); return; }
+      const d = { id: uid(), name: n }; db.departments.push(d);
+      db.stores.forEach((s) => { const k = s.deptOrder.indexOf("sonst"); if (k >= 0) s.deptOrder.splice(k, 0, d.id); else s.deptOrder.push(d.id); });
+      ui.laden.newName = ""; save(); render(); toast(`„${n}“ hinzugefügt`);
+    },
+    "d-reset"() {
+      const def = DEFAULT_DEPTS.map((d) => d[0]).filter((id) => deptExists(id));
+      const custom = store().deptOrder.filter((id) => !def.includes(id));
+      const k = def.indexOf("sonst");
+      store().deptOrder = [...def.slice(0, k), ...custom, ...def.slice(k)];
+      save(); ui.confirm = null; render(); toast("Standardreihenfolge wiederhergestellt");
+    },
+  };
+
+  document.addEventListener("click", (e) => {
+    const tab = e.target.closest(".tabbar a");
+    if (tab && tab.dataset.view === ui.tab) {
+      e.preventDefault();
+      if (ui.tab === "einkauf") { ui.einkauf.view = "home"; ui.runAdd = false; }
+      if (ui.tab === "listen") { ui.listen.view = "list"; ui.listen.edit = null; }
+      if (ui.tab === "artikel") { ui.artikel.open = null; }
+      if (ui.tab === "laden") { ui.laden.edit = null; }
+      ui.confirm = null; render(); top(); return;
+    }
+    const b = e.target.closest("[data-act]");
+    if (!b || b.disabled) return;
+    const fn = ACT[b.dataset.act];
+    if (fn) fn(b.dataset.id, b, e);
+  });
+  document.addEventListener("input", (e) => {
+    const t = e.target, bind = t.dataset && t.dataset.bind;
+    if (!bind) return;
+    const v = t.value;
+    if (bind === "qa") { ui.qa.text = v; ui.qa.dept = null; ui.qa.deptOpen = false; qaRefresh(); return; }
+    if (bind === "bk-in") { ui.bkText = v; if (ui.bkErr || ui.confirm === "restore") { ui.bkErr = ""; ui.confirm = null; render("bk-in"); } return; }
+    if (bind === "b-name" && db.draft) db.draft.name = v;
+    else if (bind === "t-name") { const tr = curTour(); if (tr) tr.name = v.trim() ? v : tr.name; }
+    else if (bind === "nl-name") { ui.listen.newName = v; return; }
+    else if (bind === "nd-name") { ui.laden.newName = v; return; }
+    else if (bind === "l-name") { const l = findList(t.dataset.id); if (l && v.trim()) l.name = v; }
+    else if (bind === "le-qty" || bind === "le-unit") {
+      const l = curList(); const en = l && l.entries.find((x) => x.itemId === t.dataset.id); if (!en) return;
+      if (bind === "le-qty") en.qty = parseNum(v); else en.unit = v.trim();
+      if (en.qty == null) en.unit = bind === "le-unit" ? en.unit : "";
+    }
+    else if (bind === "it-name") { const it = findItem(t.dataset.id); if (it && v.trim()) it.name = v.trim(); }
+    else if (bind === "it-qty") { const it = findItem(t.dataset.id); if (it) it.qty = parseNum(v); }
+    else if (bind === "it-unit") { const it = findItem(t.dataset.id); if (it) it.unit = v.trim(); }
+    else if (bind === "d-name") { const d = db.departments.find((x) => x.id === t.dataset.id); if (d) d.name = v; }
+    save();
+  });
+  document.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.dataset && t.dataset.bind === "s-wake") { db.settings.wake = t.checked; save(); }
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" || !e.target.matches || !e.target.matches("input.txt")) return;
+    e.preventDefault();
+    const bind = e.target.dataset.bind;
+    if (bind === "qa") qaSubmit();
+    else if (bind === "nl-name") ACT["l-create"]();
+    else if (bind === "nd-name") ACT["d-add"]();
+    else if (bind === "d-name") ACT["d-done"]();
+    else e.target.blur();
+  });
+  window.addEventListener("hashchange", fromHash);
+  // Zeiten kommen immer aus Zeitstempeln. Nach dem Zurückkehren sofort neu berechnen,
+  // bei Tageswechsel (oder auf der Übersicht mit „seit … Min“) neu zeichnen, außer während einer Eingabe.
+  function refreshTime(back) {
+    const el = $("run-el"), t = curTour();
+    if (el && t && t.status === "active") el.textContent = fmtDur(Date.now() - t.startedAt);
+    const a = document.activeElement, typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+    if (!typing && (new Date().toDateString() !== shownDay || (back && ui.tab === "einkauf" && ui.einkauf.view === "home"))) render();
+  }
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { refreshTime(true); syncWake(); } });
+  window.addEventListener("pageshow", () => refreshTime(true));
+  setInterval(() => refreshTime(false), 15000);
+  try {
+    const nav = $("tabbar");
+    new ResizeObserver(() => root.style.setProperty("--tabh", nav.offsetHeight + "px")).observe(nav);
+  } catch (e) { /* Standardwert bleibt */ }
+
+  // ---------- boot ----------
+  db = load();
+  save();
+  loadUi();
+  applyTheme();
+  fromHash();
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+})();
+</script>
+</body>
+</html>

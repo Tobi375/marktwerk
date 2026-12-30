@@ -1,0 +1,17 @@
+{
+  "name": "Marktwerk",
+  "short_name": "Marktwerk",
+  "description": "Einkaufslisten mit Artikel-Katalog, Stammartikeln und Ladenreihenfolge, komplett offline.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F1EDF0",
+  "theme_color": "#7A3866",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
