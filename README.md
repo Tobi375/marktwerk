@@ -5,9 +5,10 @@ Einkaufslisten-App, die komplett offline auf dem Gerät läuft.
 ## Funktionen
 - **Artikel-Katalog:** jeder Artikel wird einmal angelegt (Name, Abteilung, Standardmenge) und ist überall wiederverwendbar
 - **Listen:** z. B. „Wocheneinkauf“ oder „Drogerie“, mit Stammartikeln, die bei jeder Tour vorausgewählt sind
+- **Rezepte:** Zutaten mit Mengen und Portionen; beim Einkaufen Portionen wählen, die Zutaten landen umgerechnet in der Tour
 - **Schnelles Anlegen:** Eingabe wie „2 l Milch“ oder „500 g Hackfleisch“, die Abteilung wird vorgeschlagen
-- **Einkaufstour:** Listen kombinieren, Artikel an- und abwählen, im Laden nach Abteilungen in Ladenreihenfolge abhaken
-- **Ladenreihenfolge:** Abteilungen so sortieren, wie man durch den eigenen Laden geht
+- **Einkaufstour:** Listen und Rezepte kombinieren, Artikel an- und abwählen, im Laden nach Abteilungen in Ladenreihenfolge abhaken
+- **Mehrere Läden:** z. B. Kaufland, Edeka oder Getränkemarkt, jeweils mit eigener Abteilungsreihenfolge; Abteilungen, die es dort nicht gibt, lassen sich ausblenden
 - **Sicherung:** alle Daten als Text kopieren und wieder einfügen
 
 ## Installation auf dem iPhone
@@ -19,4 +20,4 @@ Einkaufslisten-App, die komplett offline auf dem Gerät läuft.
 Alle Daten bleiben im Speicher des Geräts. Kein Account, kein Server, keine Datenerhebung.
 
 ## Status
-Version 1.0 · Prototyp. Spätere Umsetzung mit Flutter für iOS geplant.
+Version 1.1 · Prototyp. Spätere Umsetzung mit Flutter für iOS geplant.

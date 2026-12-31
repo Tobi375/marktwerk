@@ -336,6 +336,31 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 
+/* header gear, stepper, stores, recipes */
+.top { align-items: center; }
+.top-r { display: flex; align-items: center; gap: 2px; min-width: 0; }
+.top .icon-btn { margin-right: -10px; color: var(--muted); }
+.top .icon-btn[aria-current="page"] { color: var(--accent); }
+.stepper { display: flex; align-items: center; gap: 4px; flex: none; }
+.stepper button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg); font-size: 20px; line-height: 1; display: grid; place-items: center; }
+.stepper output { min-width: 44px; text-align: center; font: 700 20px var(--font-display); font-variant-numeric: tabular-nums; }
+.opt-row { display: flex; align-items: center; justify-content: space-between; gap: 10px 12px; flex-wrap: wrap; }
+.drow.is-off .dname, .drow.is-off .idx { opacity: 0.5; }
+.drow.is-off .dname { text-decoration: line-through; }
+.eye[aria-pressed="false"] { color: var(--idle); }
+.dg-h .off { letter-spacing: 0.02em; text-transform: none; color: var(--danger); font-weight: 600; }
+.shop { display: flex; flex-direction: column; gap: 10px; }
+.tcard .shop { padding-top: 12px; border-top: 1px solid var(--line); }
+.targets { display: flex; flex-direction: column; gap: 8px; }
+.targets .btn-sec { justify-content: space-between; width: 100%; min-width: 0; }
+.targets .btn-sec > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rsel { display: flex; align-items: center; gap: 6px; padding: 4px 4px 4px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; min-width: 0; }
+.rsel .rn { flex: 1; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+.rsel .stepper button { width: 40px; height: 40px; }
+.rsel .stepper output { min-width: 34px; font-size: 17px; }
+.rsel-list { display: flex; flex-direction: column; gap: 6px; }
+textarea.txt.note { height: 120px; font: 15px/1.45 var(--font-body); }
+
 @media (prefers-reduced-motion: reduce) {
   .switch, .switch::after, .prog i, .crow > .ico { transition: none; }
 }
@@ -345,7 +370,8 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
 <div class="app">
   <header class="top">
     <span class="brand">Marktwerk</span>
-    <span class="view-title" id="viewTitle">Einkauf</span>
+    <span class="top-r"><span class="view-title" id="viewTitle">Einkauf</span>
+      <a class="icon-btn plain" id="gear" href="#einstellungen" aria-label="Einstellungen"><svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></a></span>
   </header>
   <main id="main"></main>
   <nav class="tabbar" id="tabbar" aria-label="Menü">
@@ -355,14 +381,14 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     <a href="#listen" data-view="listen">
       <svg class="ico" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" stroke-width="2.6"/></svg><span>Listen</span>
     </a>
+    <a href="#rezepte" data-view="rezepte">
+      <svg class="ico" viewBox="0 0 24 24"><path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M9 7.5h6M9 11h4"/></svg><span>Rezepte</span>
+    </a>
     <a href="#artikel" data-view="artikel">
       <svg class="ico" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.4 1.4 0 0 1 0 2l-6.6 6.6a1.4 1.4 0 0 1-2 0z"/><circle cx="8" cy="8" r="1.5"/></svg><span>Artikel</span>
     </a>
     <a href="#laden" data-view="laden">
-      <svg class="ico" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M4 9.5h16M4 15h16"/></svg><span>Laden</span>
-    </a>
-    <a href="#einstellungen" data-view="einstellungen">
-      <svg class="ico" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Einstellungen</span>
+      <svg class="ico" viewBox="0 0 24 24"><path d="M4.5 11v9h15v-9"/><path d="M3 8.5L5 4h14l2 4.5a2.5 2.5 0 0 1-4.5 1.5 2.5 2.5 0 0 1-4.5 0 2.5 2.5 0 0 1-4.5 0A2.5 2.5 0 0 1 3 8.5z"/><path d="M10 20v-4.5h4V20"/></svg><span>Läden</span>
     </a>
   </nav>
 </div>
@@ -373,23 +399,27 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
 (() => {
   "use strict";
   /*
-   * DATENMODELL (Schema 1) — für die spätere Übertragung nach Flutter
+   * DATENMODELL (Schema 2) — für die spätere Übertragung nach Flutter
    *
    * departments  [{ id, name }]                     Abteilungen. Standard-IDs sind feste Slugs (obst, brot, kuehl, …).
-   * stores       [{ id, name, deptOrder: [deptId] }] Laden mit eigener Abteilungsreihenfolge. V1 nutzt genau einen.
+   * stores       [{ id, name, deptOrder: [deptId], hidden: [deptId], createdAt, ex }]
+   *                                                  Läden mit eigener Abteilungsreihenfolge. hidden = Abteilungen, die es dort nicht gibt.
    * items        [{ id, name, deptId, qty, unit, uses, lastUsed, createdAt, ex }]
    *                                                  Katalog. Jeder Artikel existiert einmal; qty/unit sind die Standardmenge.
    * lists        [{ id, name, createdAt, ex, entries: [{ itemId, qty, unit, staple }] }]
    *                                                  Listen verweisen auf Katalog-Artikel. staple = Stammartikel dieser Liste.
    *                                                  qty null = Standardmenge des Artikels.
+   * recipes      [{ id, name, servings, note, createdAt, ex, ingredients: [{ itemId, qty, unit }] }]
+   *                                                  Zutaten verweisen auf Katalog-Artikel. Mengen gelten für "servings" Portionen.
    * tours        [{ id, name, status: planned|active|done, storeId, listIds, createdAt, startedAt, finishedAt, carried, ex,
-   *                 lines: [{ id, itemId, name, deptId, qty, unit, source: list|carry|extra, from, checked, checkedAt }] }]
+   *                 lines: [{ id, itemId, name, deptId, qty, unit, source: list|carry|extra|recipe, from, recipeIds, checked, checkedAt }] }]
    *                                                  Eigenständige Kopie. Name und Abteilung stehen in der Zeile selbst.
    *                                                  startedAt/finishedAt/checkedAt reichen später für den Speedrun (Bestzeit pro storeId).
-   *                                                  source lässt sich später um "recipe" (mit recipeId) erweitern.
+   *                                                  storeId bestimmt die Reihenfolge im Laden. recipeIds: aus welchen Rezepten die Zeile stammt.
    * carryOver    [{ itemId, name, deptId, qty, unit, fromTourId, at, ex }]  Nicht gekaufte Artikel für die nächste Tour.
-   * draft        { name, listIds, picks: {itemId: bool}, extras: [{ itemId, qty, unit }] } | null   Tour in Planung.
-   * settings     { theme, wake, storeId }
+   * draft        { name, storeId, listIds, recipes: [{ recipeId, servings }], picks: {itemId: bool}, extras: [{ itemId, qty, unit }] } | null
+   *                                                  Tour in Planung.
+   * settings     { theme, wake, storeId }          storeId = Standardladen
    * ex: true markiert Beispieldaten.
    */
   const KEY = "marktwerk.app.v1", UIKEY = "marktwerk.app.ui.v1";
@@ -428,6 +458,26 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     return Number.isFinite(v) && v > 0 ? v : null;
   };
   const fmtQty = (q, u) => (q == null ? (u || "") : u ? `${numStr(q)} ${u}` : `${numStr(q)}×`);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const PIECE = new Set(["", "Stk", "Dose", "Fl", "Pck", "Becher", "Glas", "Bund", "Beutel", "Netz", "Kasten"]);
+  // Rezeptmenge auf Portionen umrechnen und einkaufstauglich aufrunden
+  function scaleQty(q, unit, f) {
+    if (q == null) return null;
+    if (Math.abs(f - 1) < 1e-9) return q;
+    const v = q * f, e = 1e-9;
+    if (PIECE.has(unit || "")) return Math.max(1, Math.ceil(v - e));
+    if (unit === "g" || unit === "ml") return v >= 100 ? Math.ceil(v / 10 - e) * 10 : Math.max(5, Math.ceil(v / 5 - e) * 5);
+    return Math.ceil(v * 10 - e) / 10;
+  }
+  // Gleiche Einheiten addieren, verschiedene als Text („1 kg + 2 Stk“)
+  function combineQty(parts) {
+    const num = parts.filter((p) => p && p.qty != null), txt = parts.filter((p) => p && p.qty == null && p.unit).map((p) => p.unit);
+    if (!num.length) return { qty: null, unit: txt.join(" + ") };
+    const g = new Map();
+    num.forEach((p) => { const u = p.unit || ""; g.set(u, (g.get(u) || 0) + p.qty); });
+    if (g.size === 1 && !txt.length) { const [[u, q]] = [...g]; return { qty: Math.round(q * 100) / 100, unit: u }; }
+    return { qty: null, unit: [...[...g].map(([u, q]) => fmtQty(Math.round(q * 100) / 100, u)), ...txt].join(" + ") };
+  }
 
   // ---------- departments ----------
   const DEFAULT_DEPTS = [
@@ -467,22 +517,26 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
   const deptExists = (id) => db.departments.some((d) => d.id === id);
   const deptName = (id) => (db.departments.find((d) => d.id === id) || { name: "Sonstiges" }).name;
   const store = () => db.stores.find((s) => s.id === db.settings.storeId) || db.stores[0];
-  function rankMap() { const m = {}; store().deptOrder.forEach((id, i) => { m[id] = i; }); return m; }
-  function groupByDept(rows, getDept) {
-    const r = rankMap(), g = new Map();
+  const storeOf = (id) => db.stores.find((s) => s.id === id) || store();
+  // Gruppen in der Reihenfolge des Ladens. Mit Laden: Abteilungen, die es dort nicht gibt, ans Ende (dritter Wert true).
+  function groupByDept(rows, getDept, st) {
+    const s = st || store(), off = new Set(st ? st.hidden || [] : []), r = {}, g = new Map();
+    s.deptOrder.forEach((id, i) => { r[id] = i; });
     rows.forEach((x) => { const d = getDept(x); if (!g.has(d)) g.set(d, []); g.get(d).push(x); });
-    return [...g.entries()].sort((a, b) => (r[a[0]] ?? 999) - (r[b[0]] ?? 999));
+    const rank = (d) => (off.has(d) ? 1000 : 0) + (r[d] ?? 999);
+    return [...g.entries()].sort((a, b) => rank(a[0]) - rank(b[0])).map(([d, rs]) => [d, rs, off.has(d)]);
   }
+  const dgHead = (dep, right, off, st) => `<div class="dg-h"><span>${esc(deptName(dep))}${off ? ` <span class="off">· nicht bei ${esc(st.name)}</span>` : ""}</span><span>${right}</span></div>`;
 
   // ---------- storage ----------
   let storageOk = true;
   let db;
   function blank() {
     return {
-      schema: 1,
+      schema: 2,
       departments: DEFAULT_DEPTS.map(([id, name]) => ({ id, name })),
-      stores: [{ id: "laden-1", name: "Mein Laden", deptOrder: DEFAULT_DEPTS.map((d) => d[0]) }],
-      items: [], lists: [], tours: [], carryOver: [], draft: null,
+      stores: [{ id: "laden-1", name: "Mein Laden", deptOrder: DEFAULT_DEPTS.map((d) => d[0]), hidden: [], createdAt: Date.now(), ex: false }],
+      items: [], lists: [], recipes: [], tours: [], carryOver: [], draft: null,
       settings: { theme: "system", wake: true, storeId: "laden-1" },
     };
   }
@@ -494,14 +548,17 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     if (arr(d.stores).length) b.stores = d.stores.filter((s) => s && s.id);
     b.items = arr(d.items).filter((i) => i && i.id && i.name).map((i) => ({ qty: null, unit: "", uses: 0, ex: false, ...i }));
     b.lists = arr(d.lists).filter((l) => l && l.id).map((l) => ({ ...l, entries: arr(l.entries) }));
+    b.recipes = arr(d.recipes).filter((r) => r && r.id).map((r) => ({ servings: 2, note: "", ex: false, ...r, name: r.name || "Rezept", ingredients: arr(r.ingredients).filter((x) => x && x.itemId) }));
     b.tours = arr(d.tours).filter((t) => t && t.id).map((t) => ({ ...t, lines: arr(t.lines) }));
     b.carryOver = arr(d.carryOver);
-    b.draft = d.draft && typeof d.draft === "object" ? { name: "", listIds: [], picks: {}, extras: [], ...d.draft } : null;
+    b.draft = d.draft && typeof d.draft === "object" ? { name: "", storeId: null, listIds: [], recipes: [], picks: {}, extras: [], ...d.draft } : null;
     b.settings = { ...b.settings, ...(d.settings || {}) };
     const ids = new Set(b.departments.map((x) => x.id));
     if (!b.stores.length) b.stores = blank().stores;
     b.stores.forEach((s) => {
       s.deptOrder = arr(s.deptOrder).filter((id) => ids.has(id));
+      s.hidden = arr(s.hidden).filter((id) => ids.has(id));
+      if (!s.name) s.name = "Laden";
       b.departments.forEach((x) => { if (!s.deptOrder.includes(x.id)) s.deptOrder.push(x.id); });
     });
     b.items.forEach((i) => { if (!ids.has(i.deptId)) i.deptId = "sonst"; });
@@ -537,6 +594,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       ["Passierte Tomaten", "trocken", 2, "Pck", 4], ["Kaffee", "trocken", 500, "g", 3], ["Olivenöl", "trocken", 1, "Fl", 1], ["Kichererbsen", "trocken", 2, "Dose", 1],
       ["Mineralwasser", "getraenke", 6, "Fl", 6], ["Orangensaft", "getraenke", 1, "l", 3], ["Rotwein", "getraenke", 1, "Fl", 1],
       ["Zahnpasta", "drogerie", 1, "Stk", 2], ["Duschgel", "drogerie", 1, "Stk", 2], ["Shampoo", "drogerie", 1, "Stk", 1], ["Taschentücher", "drogerie", 1, "Pck", 2],
+      ["Möhren", "obst", 1, "kg", 2], ["Knoblauch", "obst", 1, "Stk", 2], ["Feta", "kuehl", 200, "g", 1], ["Kreuzkümmel", "trocken", 1, "Pck", 0],
       ["Spülmittel", "haushalt", 1, "Fl", 1], ["Müllbeutel", "haushalt", 1, "Pck", 2], ["Küchenrolle", "haushalt", 1, "Pck", 3], ["Klopapier", "haushalt", 1, "Pck", 3], ["Waschmittel", "haushalt", 1, "Pck", 1],
     ].forEach(([name, dept, qty, unit, uses]) => {
       let it = d.items.find((i) => norm(i.name) === norm(name));
@@ -552,6 +610,19 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     const L3 = { id: uid(), name: "Vorrat", ex: true, createdAt: now - 30 * DAY, entries: ent([
       ["Kaffee", 1], ["Reis"], ["Olivenöl"], ["Kichererbsen"], ["Spaghetti"], ["Tiefkühlpizza"], ["Rahmspinat"]]) };
     d.lists.push(L1, L2, L3);
+    const has = (x) => d.departments.some((y) => y.id === x);
+    const ord = (first) => [...first.filter(has), ...d.stores[0].deptOrder.filter((x) => !first.includes(x))];
+    let drink = d.stores.find((s) => s.name === "Getränke Hoffmann"), dm = d.stores.find((s) => s.name === "dm");
+    if (!drink) { drink = { id: uid(), name: "Getränke Hoffmann", ex: true, createdAt: now - 30 * DAY, deptOrder: ord(["getraenke"]), hidden: d.departments.map((x) => x.id).filter((x) => x !== "getraenke") }; d.stores.push(drink); }
+    if (!dm) { dm = { id: uid(), name: "dm", ex: true, createdAt: now - 30 * DAY, deptOrder: ord(["drogerie", "haushalt", "getraenke", "trocken"]), hidden: ["obst", "brot", "kuehl", "fleisch", "tk"].filter(has) }; d.stores.push(dm); }
+    const ing = (rows) => rows.map(([n, q, u]) => ({ itemId: M[n].id, qty: q, unit: u || "" }));
+    const R1 = { id: uid(), name: "Spaghetti Bolognese", servings: 4, ex: true, createdAt: now - 20 * DAY,
+      note: "Zwiebeln, Möhren und Knoblauch fein würfeln, mit dem Hack scharf anbraten. Mit Rotwein ablöschen, Tomaten dazu und 45 Minuten leise köcheln lassen. Mit Parmesan servieren.",
+      ingredients: ing([["Spaghetti", 500, "g"], ["Hackfleisch", 500, "g"], ["Passierte Tomaten", 1, "Pck"], ["Zwiebeln", 2, "Stk"], ["Möhren", 2, "Stk"], ["Knoblauch", 1, "Stk"], ["Rotwein", 1, "Fl"], ["Parmesan", 60, "g"]]) };
+    const R2 = { id: uid(), name: "Shakshuka", servings: 2, ex: true, createdAt: now - 12 * DAY,
+      note: "Zwiebel und Paprika anschwitzen, Knoblauch und Kreuzkümmel kurz mitrösten. Tomaten dazu, 10 Minuten einkochen. Eier hineinschlagen, zugedeckt stocken lassen, Feta darüberbröseln.",
+      ingredients: ing([["Eier", 4, "Stk"], ["Passierte Tomaten", 1, "Pck"], ["Paprika", 2, "Stk"], ["Zwiebeln", 1, "Stk"], ["Knoblauch", 1, "Stk"], ["Feta", 100, "g"], ["Kreuzkümmel", null, ""]]) };
+    d.recipes.push(R1, R2);
     const sid = (d.stores[0] || {}).id || "laden-1";
     const line = (n, src, checkedAt, from) => ({ id: uid(), itemId: M[n].id, name: M[n].name, deptId: M[n].deptId, qty: M[n].qty, unit: M[n].unit,
       source: src, from: from || "", checked: checkedAt != null, checkedAt: checkedAt ?? null });
@@ -562,40 +633,50 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       lines: names1.map((n, i) => line(n, "list", n === "Feldsalat" || n === "Kaffee" ? null : s1 + (i + 1) * 100e3, "Wocheneinkauf")) };
     const s2 = at(13, 11, 5);
     const names2 = ["Klopapier", "Küchenrolle", "Zahnpasta", "Duschgel", "Müllbeutel", "Spülmittel"];
-    const t2 = { id: uid(), name: "Drogerie & Haushalt", status: "done", ex: true, storeId: sid, listIds: [L2.id], createdAt: s2 - 600e3, startedAt: s2, finishedAt: s2 + 12 * 60e3, carried: false,
+    const t2 = { id: uid(), name: "Drogerie & Haushalt", status: "done", ex: true, storeId: dm.id, listIds: [L2.id], createdAt: s2 - 600e3, startedAt: s2, finishedAt: s2 + 12 * 60e3, carried: false,
       lines: names2.map((n, i) => line(n, "list", s2 + (i + 1) * 110e3, "Drogerie & Haushalt")) };
     // geplante Tour für morgen
     const t3 = { id: uid(), name: "Pasta-Abend", status: "planned", ex: true, storeId: sid, listIds: [], createdAt: now - 2 * 3600e3, startedAt: null, finishedAt: null,
-      lines: ["Basilikum", "Zwiebeln", "Tomaten", "Parmesan", "Hackfleisch", "Spaghetti", "Passierte Tomaten", "Rotwein"].map((n) => line(n, "extra", null)) };
+      lines: R1.ingredients.map((x) => { const it = d.items.find((i) => i.id === x.itemId); return { ...line(it.name, "recipe", null, R1.name), qty: x.qty, unit: x.unit, recipeIds: [R1.id] }; }) };
     d.tours.push(t2, t1, t3);
     ["Feldsalat", "Kaffee"].forEach((n) => {
       if (!d.carryOver.some((c) => c.itemId === M[n].id))
         d.carryOver.push({ itemId: M[n].id, name: M[n].name, deptId: M[n].deptId, qty: M[n].qty, unit: M[n].unit, fromTourId: t1.id, at: t1.finishedAt, ex: true });
     });
   }
-  const hasExamples = () => db.items.some((x) => x.ex) || db.lists.some((x) => x.ex) || db.tours.some((x) => x.ex) || db.carryOver.some((x) => x.ex);
+  const hasExamples = () => db.items.some((x) => x.ex) || db.lists.some((x) => x.ex) || db.recipes.some((x) => x.ex) || db.stores.some((x) => x.ex) || db.tours.some((x) => x.ex) || db.carryOver.some((x) => x.ex);
   function removeExamples() {
     const keep = new Set();
     db.lists.filter((l) => !l.ex).forEach((l) => l.entries.forEach((e) => keep.add(e.itemId)));
     db.tours.filter((t) => !t.ex).forEach((t) => t.lines.forEach((x) => x.itemId && keep.add(x.itemId)));
     db.carryOver.filter((c) => !c.ex).forEach((c) => keep.add(c.itemId));
+    db.recipes.filter((r) => !r.ex).forEach((r) => r.ingredients.forEach((x) => keep.add(x.itemId)));
     if (db.draft) db.draft.extras.forEach((x) => keep.add(x.itemId));
     db.items = db.items.filter((i) => { if (!i.ex) return true; if (keep.has(i.id)) { i.ex = false; return true; } return false; });
     db.lists = db.lists.filter((l) => !l.ex);
+    db.recipes = db.recipes.filter((r) => !r.ex);
     db.tours = db.tours.filter((t) => !t.ex);
+    if (db.stores.some((st) => !st.ex)) db.stores = db.stores.filter((st) => !st.ex);
+    if (!db.stores.some((st) => st.id === db.settings.storeId)) db.settings.storeId = db.stores[0].id;
+    db.tours.forEach((t) => { if (!db.stores.some((st) => st.id === t.storeId)) t.storeId = db.settings.storeId; });
     db.carryOver = db.carryOver.filter((c) => !c.ex && findItem(c.itemId));
     if (db.draft) {
       db.draft.listIds = db.draft.listIds.filter((id) => findList(id));
       db.draft.extras = db.draft.extras.filter((x) => findItem(x.itemId));
+      db.draft.recipes = db.draft.recipes.filter((x) => findRecipe(x.recipeId));
+      if (!db.stores.some((st) => st.id === db.draft.storeId)) db.draft.storeId = db.settings.storeId;
     }
     if (!findTour(ui.einkauf.tourId) && ui.einkauf.view === "tour") ui.einkauf.view = "home";
     if (!findList(ui.listen.listId)) ui.listen.view = "list";
+    if (!findRecipe(ui.rezepte.recipeId)) ui.rezepte.view = "list";
+    if (!db.stores.some((st) => st.id === ui.laden.storeId)) ui.laden.view = "list";
   }
 
   // ---------- lookups ----------
   const findItem = (id) => db.items.find((i) => i.id === id);
   const findList = (id) => db.lists.find((l) => l.id === id);
   const findTour = (id) => db.tours.find((t) => t.id === id);
+  const findRecipe = (id) => db.recipes.find((r) => r.id === id);
   const findByName = (n) => { const k = norm(n); return db.items.find((i) => norm(i.name) === k); };
   function createItem(name, deptId, qty, unit) {
     const it = { id: uid(), name: cap(name.trim()), deptId: deptId || suggestDept(name), qty: qty ?? null, unit: unit || "", uses: 0, createdAt: Date.now(), ex: false };
@@ -625,16 +706,18 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     source, from: from || "", checked: false, checkedAt: null,
   });
   const usedInLists = (id) => db.lists.filter((l) => l.entries.some((e) => e.itemId === id)).length;
+  const usedInRecipes = (id) => db.recipes.filter((r) => r.ingredients.some((x) => x.itemId === id)).length;
 
   // ---------- ui state ----------
-  const VIEWS = ["einkauf", "listen", "artikel", "laden", "einstellungen"];
-  const TITLES = { einkauf: "Einkauf", listen: "Listen", artikel: "Artikel", laden: "Laden", einstellungen: "Einstellungen" };
+  const VIEWS = ["einkauf", "listen", "rezepte", "artikel", "laden", "einstellungen"];
+  const TITLES = { einkauf: "Einkauf", listen: "Listen", rezepte: "Rezepte", artikel: "Artikel", laden: "Läden", einstellungen: "Einstellungen" };
   const ui = {
     tab: "einkauf",
     einkauf: { view: "home", tourId: null },
     listen: { view: "list", listId: null, creating: false, newName: "", edit: null },
     artikel: { open: null },
-    laden: { edit: null, newName: "" },
+    laden: { view: "list", storeId: null, edit: null, newName: "", creating: false, newStore: "", err: "" },
+    rezepte: { view: "list", recipeId: null, creating: false, newName: "", err: "", edit: null, shop: null, servings: 2 },
     confirm: null,
     qa: { ctx: null, text: "", dept: null, deptOpen: false },
     runAdd: false, backup: null, bkText: "", bkErr: "",
@@ -644,10 +727,12 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       const r = JSON.parse(localStorage.getItem(UIKEY) || "null");
       if (r && r.einkauf) ui.einkauf = { ...ui.einkauf, ...r.einkauf };
       if (r && r.listen) { ui.listen.view = r.listen.view || "list"; ui.listen.listId = r.listen.listId || null; }
+      if (r && r.rezepte) { ui.rezepte.view = r.rezepte.view || "list"; ui.rezepte.recipeId = r.rezepte.recipeId || null; }
+      if (r && r.laden) { ui.laden.view = r.laden.view || "list"; ui.laden.storeId = r.laden.storeId || null; }
     } catch (e) { /* ohne gespeicherte Ansicht starten */ }
   }
   function saveUi() {
-    try { localStorage.setItem(UIKEY, JSON.stringify({ einkauf: ui.einkauf, listen: { view: ui.listen.view, listId: ui.listen.listId } })); } catch (e) { /* egal */ }
+    try { localStorage.setItem(UIKEY, JSON.stringify({ einkauf: ui.einkauf, listen: { view: ui.listen.view, listId: ui.listen.listId }, rezepte: { view: ui.rezepte.view, recipeId: ui.rezepte.recipeId }, laden: { view: ui.laden.view, storeId: ui.laden.storeId } })); } catch (e) { /* egal */ }
   }
   let shownDay = "";
   const hostTheme = root.getAttribute("data-theme");
@@ -679,6 +764,8 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     repeat: '<svg class="ico" viewBox="0 0 24 24"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>',
     copy: '<svg class="ico" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg>',
     pen: '<svg class="ico" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+    eye: '<svg class="ico" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/></svg>',
+    eyeOff: '<svg class="ico" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><path d="M4 4l16 16"/></svg>',
   };
   const exTag = (o) => (o && o.ex ? '<span class="tag ex">Beispiel</span>' : "");
   const confirmBox = (key, text, okAct, okLabel, id, calm) => ui.confirm === key ? `
@@ -695,6 +782,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     if (ctx.startsWith("list:")) { const l = findList(ctx.slice(5)); return new Set(l ? l.entries.map((e) => e.itemId) : []); }
     if (ctx === "builder") return new Set(candidates().filter((c) => c.selected).map((c) => c.itemId));
     if (ctx.startsWith("tour:")) { const t = findTour(ctx.slice(5)); return new Set(t ? t.lines.map((l) => l.itemId).filter(Boolean) : []); }
+    if (ctx.startsWith("recipe:")) { const r = findRecipe(ctx.slice(7)); return new Set(r ? r.ingredients.map((x) => x.itemId) : []); }
     return new Set();
   }
   function qaMatches(name) {
@@ -764,6 +852,9 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     } else if (ctx.startsWith("tour:")) {
       const t = findTour(ctx.slice(5)); if (!t) return;
       t.lines.push(lineFrom(it, qty, unit, "extra"));
+    } else if (ctx.startsWith("recipe:")) {
+      const r = findRecipe(ctx.slice(7)); if (!r) return;
+      r.ingredients.push({ itemId: it.id, qty: qty ?? null, unit: qty != null ? unit || "" : "" });
     }
   }
   function qaSubmit(pickId) {
@@ -788,11 +879,11 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
   }
 
   // ---------- tour planning ----------
-  const newDraft = (listIds, extras, name) => ({ name: name || "", listIds: listIds || [], picks: {}, extras: extras || [] });
+  const newDraft = (listIds, extras, name, storeId) => ({ name: name || "", storeId: storeId || store().id, listIds: listIds || [], recipes: [], picks: {}, extras: extras || [] });
   function candidates() {
     const d = db.draft; if (!d) return [];
     const map = new Map();
-    const get = (id) => { let c = map.get(id); if (!c) { c = { itemId: id, sources: [], staple: false, carry: false, extra: false, qty: null, unit: "" }; map.set(id, c); } return c; };
+    const get = (id) => { let c = map.get(id); if (!c) { c = { itemId: id, sources: [], recipes: [], recipeIds: [], rparts: [], staple: false, carry: false, extra: false, qty: null, unit: "" }; map.set(id, c); } return c; };
     d.listIds.forEach((lid) => {
       const l = findList(lid); if (!l) return;
       l.entries.forEach((e) => {
@@ -812,29 +903,47 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       const c = get(x.itemId); c.extra = true;
       if (x.qty != null) { c.qty = x.qty; c.unit = x.unit || ""; }
     });
+    arr(d.recipes).forEach((rs) => {
+      const r = findRecipe(rs.recipeId); if (!r) return;
+      const f = rs.servings / (r.servings || 1);
+      r.ingredients.forEach((x) => {
+        if (!findItem(x.itemId)) return;
+        const c = get(x.itemId);
+        if (!c.recipes.includes(r.name)) c.recipes.push(r.name);
+        c.recipeIds.push(r.id);
+        c.rparts.push({ qty: scaleQty(x.qty, x.unit, f), unit: x.qty != null ? x.unit || "" : "" });
+      });
+    });
     return [...map.values()].map((c) => {
       const it = findItem(c.itemId);
-      if (c.qty == null) { c.qty = it.qty ?? null; c.unit = it.unit || ""; }
-      const def = c.staple || c.carry || c.extra;
+      if (c.rparts.length) {
+        // Rezeptmengen addieren; was ohnehin mitkommt (Stamm, vorgemerkt, Extra), kommt dazu
+        const own = c.qty != null ? { qty: c.qty, unit: c.unit } : it.qty != null ? { qty: it.qty, unit: it.unit || "" } : null;
+        const q = combineQty([...((c.staple || c.carry || c.extra) && own ? [own] : []), ...c.rparts]);
+        c.qty = q.qty; c.unit = q.unit;
+      }
+      if (c.qty == null && !c.unit) { c.qty = it.qty ?? null; c.unit = it.unit || ""; }
+      const def = c.staple || c.carry || c.extra || c.rparts.length > 0;
       return { ...c, item: it, selected: d.picks[c.itemId] ?? def };
     });
   }
   function autoName(d) {
     const names = d.listIds.map((id) => (findList(id) || {}).name).filter(Boolean);
-    return names.length ? names.join(" + ") : `Einkauf ${F_DS.format(new Date())}`;
+    const rn = arr(d.recipes).map((x) => (findRecipe(x.recipeId) || {}).name).filter(Boolean);
+    return names.length ? names.join(" + ") : rn.length ? rn.join(" + ") : `Einkauf ${F_DS.format(new Date())}`;
   }
-  const srcText = (c) => [c.carry ? "vom letzten Mal" : "", ...c.sources, c.staple ? "Stamm" : "", c.extra ? "Extra" : ""].filter(Boolean).join(" · ");
+  const srcText = (c) => [c.carry ? "vom letzten Mal" : "", ...c.sources, ...c.recipes, c.staple ? "Stamm" : "", c.extra ? "Extra" : ""].filter(Boolean).join(" · ");
   function buildTour(start) {
     const d = db.draft; if (!d) return null;
     const sel = candidates().filter((c) => c.selected);
     if (!sel.length) return null;
     const now = Date.now();
     const t = {
-      id: uid(), name: d.name.trim() || autoName(d), status: start ? "active" : "planned", storeId: store().id, listIds: d.listIds.slice(),
+      id: uid(), name: d.name.trim() || autoName(d), status: start ? "active" : "planned", storeId: storeOf(d.storeId).id, listIds: d.listIds.slice(),
       createdAt: now, startedAt: start ? now : null, finishedAt: null, carried: false,
       lines: sel.map((c) => ({ id: uid(), itemId: c.itemId, name: c.item.name, deptId: c.item.deptId, qty: c.qty, unit: c.unit,
-        source: c.carry && !c.sources.length && !c.extra ? "carry" : c.extra && !c.sources.length ? "extra" : "list",
-        from: c.sources.join(", "), checked: false, checkedAt: null })),
+        source: c.sources.length ? "list" : c.rparts.length ? "recipe" : c.extra ? "extra" : c.carry ? "carry" : "list",
+        from: [...c.sources, ...c.recipes].join(", "), recipeIds: [...new Set(c.recipeIds)], checked: false, checkedAt: null })),
     };
     db.tours.push(t);
     db.carryOver = [];
@@ -878,7 +987,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     return vHome();
   }
   function tourPreview(t) {
-    const names = groupByDept(t.lines, (l) => l.deptId).flatMap(([, rows]) => rows.map((l) => l.name));
+    const names = groupByDept(t.lines, (l) => l.deptId, storeOf(t.storeId)).flatMap(([, rows]) => rows.map((l) => l.name));
     return names.slice(0, 10).map(esc).join(", ") + (names.length > 10 ? ` und ${names.length - 10} weitere` : "");
   }
   const deptCount = (lines) => new Set(lines.map((l) => l.deptId)).size;
@@ -892,14 +1001,14 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       const n = t.lines.filter((l) => l.checked).length;
       return `<li class="tcard is-live">
         <div class="tc-top"><div><div class="tc-name">${esc(t.name)}${exTag(t)}</div>
-          <div class="tc-meta">${n} von ${t.lines.length} im Wagen · seit ${fmtDur(Date.now() - t.startedAt)}</div></div><span class="tag live">Läuft</span></div>
+          <div class="tc-meta">${n} von ${t.lines.length} im Wagen · seit ${fmtDur(Date.now() - t.startedAt)}${db.stores.length > 1 ? ` · ${esc(storeOf(t.storeId).name)}` : ""}</div></div><span class="tag live">Läuft</span></div>
         <div class="prog"><i style="width:${t.lines.length ? (n / t.lines.length) * 100 : 0}%"></i></div>
         <button class="btn-big primary" data-act="t-open" data-id="${t.id}">Weiter einkaufen${I.next}</button>
       </li>`;
     };
     const plannedCard = (t) => `<li class="tcard">
         <div class="tc-top"><div><div class="tc-name">${esc(t.name)}${exTag(t)}</div>
-          <div class="tc-meta">${t.lines.length} Artikel · ${deptCount(t.lines)} Abteilungen · ${esc(dayLabel(t.createdAt))} geplant</div></div>
+          <div class="tc-meta">${t.lines.length} Artikel · ${db.stores.length > 1 ? esc(storeOf(t.storeId).name) : `${deptCount(t.lines)} Abteilungen`} · ${esc(dayLabel(t.createdAt))} geplant</div></div>
           <button class="icon-btn" data-act="ask" data-key="tour:${t.id}" aria-expanded="${ui.confirm === "tour:" + t.id}" aria-label="Tour ${esc(t.name)} löschen">${I.trash}</button></div>
         <p class="preview">${tourPreview(t)}</p>
         ${confirmBox("tour:" + t.id, `„${esc(t.name)}“ löschen? Die Listen bleiben unverändert.`, "t-del", "Löschen", t.id)}
@@ -933,26 +1042,40 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     </section>`;
   }
 
+  const storeChips = (sel, act) => db.stores.length > 1 ? `<div class="field"><span class="lbl">Laden</span><div class="chipwrap">${db.stores.map((st) =>
+    `<button class="chip" data-act="${act}" data-id="${st.id}" aria-pressed="${st.id === sel}">${esc(st.name)}</button>`).join("")}</div></div>` : "";
+  const stepper = (act, id, v, what) => `<div class="stepper"><button data-act="${act}"${id ? ` data-id="${esc(id)}"` : ""} data-d="-1" aria-label="${what} weniger">−</button><output aria-label="${what}">${v}</output><button data-act="${act}"${id ? ` data-id="${esc(id)}"` : ""} data-d="1" aria-label="${what} mehr">+</button></div>`;
   function vBuilder() {
     const d = db.draft, cs = candidates(), sel = cs.filter((c) => c.selected);
-    const groups = groupByDept(cs, (c) => c.item.deptId);
+    const st = storeOf(d.storeId);
+    const groups = groupByDept(cs, (c) => c.item.deptId, st);
+    const chosen = arr(d.recipes).map((x) => ({ x, r: findRecipe(x.recipeId) })).filter((y) => y.r);
+    const others = db.recipes.filter((r) => !chosen.some((y) => y.r.id === r.id));
     return `<section class="view">
       <button class="back-btn" data-act="to-home">${I.back}Einkauf</button>
       <div class="hello"><p class="eyebrow">Tour planen</p><h1 class="page-h">Was kommt mit?</h1></div>
       <div class="field"><label class="lbl" for="b-name">Name</label><input id="b-name" class="txt big" data-bind="b-name" value="${esc(d.name)}" placeholder="${esc(autoName(d))}" autocomplete="off"></div>
+      ${storeChips(st.id, "b-store")}
       <div class="field"><span class="lbl">Listen</span>
         ${db.lists.length ? `<div class="chipwrap">${db.lists.map((l) => `<button class="chip" data-act="b-list" data-id="${l.id}" aria-pressed="${d.listIds.includes(l.id)}">${esc(l.name)}<span class="cnt">${l.entries.length}</span></button>`).join("")}</div>`
           : `<p class="lead">Noch keine Listen. Ergänze die Artikel einfach unten.</p>`}
       </div>
+      <div class="field"><span class="lbl">Rezepte</span>
+        ${chosen.length ? `<div class="rsel-list">${chosen.map(({ x, r }) => `<div class="rsel"><span class="rn">${esc(r.name)}</span>${stepper("b-rsv", r.id, x.servings, "Portionen")}
+          <button class="icon-btn plain" data-act="b-rdel" data-id="${r.id}" aria-label="${esc(r.name)} entfernen">${I.x}</button></div>`).join("")}</div>
+          <p class="hint">Zahl = Portionen. Die Zutaten unten sind darauf umgerechnet.</p>` : ""}
+        ${others.length ? `<div class="chipwrap">${others.map((r) => `<button class="chip" data-act="b-radd" data-id="${r.id}">${I.plus}${esc(r.name)}</button>`).join("")}</div>`
+          : db.recipes.length ? "" : `<p class="lead">Noch keine Rezepte. Lege sie im Tab Rezepte an.</p>`}
+      </div>
       ${db.carryOver.length ? `<div class="notice">${I.repeat}<span>${db.carryOver.length} vorgemerkte Artikel vom letzten Mal sind ausgewählt. Was du abwählst, wird mit dieser Tour verworfen.</span></div>` : ""}
       <div class="field"><span class="lbl">Extras ergänzen</span>${qaHtml("builder", "Artikel hinzufügen")}</div>
       <div class="sec-head"><h2 class="group">${sel.length} von ${cs.length} ausgewählt</h2>
-        ${cs.length ? `<div class="chipwrap"><button class="chip" data-act="b-set" data-v="all">Alle</button><button class="chip" data-act="b-set" data-v="def">Stamm</button><button class="chip" data-act="b-set" data-v="none">Keine</button></div>` : ""}</div>
-      ${cs.length ? `<div class="groups">${groups.map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.filter((r) => r.selected).length}/${rows.length}</span></div>
+        ${cs.length ? `<div class="chipwrap"><button class="chip" data-act="b-set" data-v="all">Alle</button><button class="chip" data-act="b-set" data-v="def">Vorschlag</button><button class="chip" data-act="b-set" data-v="none">Keine</button></div>` : ""}</div>
+      ${cs.length ? `<div class="groups">${groups.map(([dep, rows, off]) => `<div class="dgroup">${dgHead(dep, `${rows.filter((r) => r.selected).length}/${rows.length}`, off, st)}
         ${rows.sort((a, b) => byName(a.item.name, b.item.name)).map((c) => `<button class="irow pick" data-act="b-pick" data-id="${c.itemId}" aria-pressed="${c.selected}">
           <span class="ring">${I.check}</span><span class="imain"><span class="in">${esc(c.item.name)}</span><span class="is">${esc(srcText(c))}</span></span><span class="iq">${esc(fmtQty(c.qty, c.unit))}</span></button>`).join("")}
         </div>`).join("")}</div>`
-        : `<div class="empty">Wähle oben eine oder mehrere Listen. Stammartikel sind dann vorausgewählt, alles andere wählst du mit einem Tap dazu.</div>`}
+        : `<div class="empty">Wähle oben Listen oder Rezepte. Stammartikel und Zutaten sind dann vorausgewählt, alles andere wählst du mit einem Tap dazu.</div>`}
       <div class="actionbar">
         <button class="btn-big ghost" data-act="b-save"${sel.length ? "" : " disabled"}>Für später</button>
         <button class="btn-big primary" data-act="b-start"${sel.length ? "" : " disabled"}>Jetzt starten · ${sel.length}</button>
@@ -961,14 +1084,16 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
   }
 
   function vPlanned(t) {
-    const groups = groupByDept(t.lines, (l) => l.deptId);
+    const st = storeOf(t.storeId);
+    const groups = groupByDept(t.lines, (l) => l.deptId, st);
     return `<section class="view">
       <button class="back-btn" data-act="to-home">${I.back}Einkauf</button>
       <div class="field"><label class="lbl" for="t-name">Geplante Tour${t.ex ? " · Beispiel" : ""}</label><input id="t-name" class="txt big" data-bind="t-name" value="${esc(t.name)}" autocomplete="off"></div>
       <p class="lead">${t.lines.length} Artikel in ${deptCount(t.lines)} Abteilungen. Die Tour ist eine Kopie, Änderungen hier wirken nicht auf deine Listen.</p>
+      ${storeChips(st.id, "t-store")}
       <button class="btn-big primary" data-act="t-start" data-id="${t.id}"${t.lines.length ? "" : " disabled"}>Einkauf starten${I.next}</button>
       <div class="field"><span class="lbl">Ergänzen</span>${qaHtml("tour:" + t.id, "Artikel ergänzen")}</div>
-      ${t.lines.length ? `<div class="groups">${groups.map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>
+      ${t.lines.length ? `<div class="groups">${groups.map(([dep, rows, off]) => `<div class="dgroup">${dgHead(dep, rows.length, off, st)}
         ${rows.map((l) => `<div class="lrow-wrap"><div class="lrow"><div class="lmain"><span class="in">${esc(l.name)}</span><span class="is">${esc([fmtQty(l.qty, l.unit), l.source === "carry" ? "vom letzten Mal" : l.from].filter(Boolean).join(" · "))}</span></div>
           <button class="icon-btn plain" data-act="t-line-del" data-id="${l.id}" aria-label="${esc(l.name)} aus der Tour nehmen">${I.x}</button></div></div>`).join("")}</div>`).join("")}</div>`
         : `<div class="empty">Die Tour ist leer. Ergänze Artikel über das Eingabefeld.</div>`}
@@ -977,8 +1102,9 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
   }
 
   const runRow = (l) => `<button class="irow${l.checked ? " is-done" : ""}" data-act="t-check" data-id="${l.id}" aria-pressed="${l.checked}">
-      <span class="ring">${I.check}</span><span class="imain"><span class="in">${esc(l.name)}</span>${!l.checked && l.source === "carry" ? '<span class="is">vom letzten Mal</span>' : ""}</span><span class="iq">${esc(fmtQty(l.qty, l.unit))}</span></button>`;
+      <span class="ring">${I.check}</span><span class="imain"><span class="in">${esc(l.name)}</span>${!l.checked && l.source === "carry" ? '<span class="is">vom letzten Mal</span>' : !l.checked && l.source === "recipe" && l.from ? `<span class="is">${esc(l.from)}</span>` : ""}</span><span class="iq">${esc(fmtQty(l.qty, l.unit))}</span></button>`;
   function vRun(t) {
+    const st = storeOf(t.storeId);
     const open = t.lines.filter((l) => !l.checked);
     const done = t.lines.filter((l) => l.checked).sort((a, b) => (b.checkedAt || 0) - (a.checkedAt || 0));
     const pct = t.lines.length ? (done.length / t.lines.length) * 100 : 0;
@@ -997,10 +1123,10 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
         <div class="rh-top"><button class="icon-btn plain" data-act="to-home" aria-label="Zur Übersicht">${I.back}</button>
           <span class="rh-name">${esc(t.name)}</span><span class="rh-count">${done.length}<small>/${t.lines.length}</small></span></div>
         <div class="prog" role="progressbar" aria-label="Fortschritt" aria-valuemin="0" aria-valuemax="${t.lines.length}" aria-valuenow="${done.length}"><i style="width:${pct}%"></i></div>
-        <div class="rh-meta"><span>${I.clock}<span id="run-el">${fmtDur(Date.now() - t.startedAt)}</span></span>
+        <div class="rh-meta"><span>${I.clock}<span id="run-el">${fmtDur(Date.now() - t.startedAt)}</span><span>· ${esc(st.name)}</span></span>
           <button class="chip" id="wake-chip" data-act="wake" aria-pressed="${!!wake.lock}">${I.sun}<span>${wakeLabel()}</span></button></div>
       </div>
-      ${open.length ? `<div class="groups">${groupByDept(open, (l) => l.deptId).map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>${rows.map(runRow).join("")}</div>`).join("")}</div>`
+      ${open.length ? `<div class="groups">${groupByDept(open, (l) => l.deptId, st).map(([dep, rows, off]) => `<div class="dgroup">${dgHead(dep, rows.length, off, st)}${rows.map(runRow).join("")}</div>`).join("")}</div>`
         : `<div class="alldone">${I.check}<b>Alles im Wagen</b><span>Schließe die Tour ab, dann landet sie in deinem Verlauf.</span></div>`}
       ${ui.runAdd ? `<div class="field"><span class="lbl">Vergessenes ergänzen</span>${qaHtml("tour:" + t.id, "Artikel ergänzen")}</div>`
         : `<button class="btn-sec" data-act="run-add">${I.plus}Vergessenes ergänzen</button>`}
@@ -1013,7 +1139,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     const bought = t.lines.filter((l) => l.checked), missed = t.lines.filter((l) => !l.checked);
     return `<section class="view">
       <button class="back-btn" data-act="to-home">${I.back}Einkauf</button>
-      <div class="hello"><p class="eyebrow">Abgeschlossen · ${esc(dayLabel(t.finishedAt))}${t.ex ? " · Beispiel" : ""}</p><h1 class="page-h">${esc(t.name)}</h1></div>
+      <div class="hello"><p class="eyebrow">Abgeschlossen · ${esc(dayLabel(t.finishedAt))}${db.stores.length > 1 ? ` · ${esc(storeOf(t.storeId).name)}` : ""}${t.ex ? " · Beispiel" : ""}</p><h1 class="page-h">${esc(t.name)}</h1></div>
       <div class="sumline">
         <div class="sum"><b>${bought.length}/${t.lines.length}</b><span>gekauft</span></div>
         <div class="sum"><b>${t.startedAt ? esc(fmtDur(t.finishedAt - t.startedAt)) : "–"}</b><span>im Laden</span></div>
@@ -1021,7 +1147,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       </div>
       ${missed.length ? `<div class="panel"><h2 class="group" style="margin:0">Nicht gekauft</h2><ul class="rolist">${missed.map((l) => `<li><span>${esc(l.name)}</span><span>${esc(fmtQty(l.qty, l.unit))}</span></li>`).join("")}</ul>
         <p class="hint">${t.carried ? "Diese Artikel waren für die nächste Tour vorgemerkt." : "Diese Artikel wurden nicht vorgemerkt."}</p></div>` : ""}
-      ${bought.length ? `<div class="panel"><h2 class="group" style="margin:0">Gekauft</h2>${groupByDept(bought, (l) => l.deptId).map(([dep, rows]) => `<div class="dgroup"><div class="dg-h"><span>${esc(deptName(dep))}</span><span>${rows.length}</span></div>
+      ${bought.length ? `<div class="panel"><h2 class="group" style="margin:0">Gekauft</h2>${groupByDept(bought, (l) => l.deptId, storeOf(t.storeId)).map(([dep, rows]) => `<div class="dgroup">${dgHead(dep, rows.length, false)}
         <ul class="rolist">${rows.map((l) => `<li><span>${esc(l.name)}</span><span>${esc(fmtQty(l.qty, l.unit))}</span></li>`).join("")}</ul></div>`).join("")}</div>` : ""}
       <button class="btn-big primary" data-act="t-again" data-id="${t.id}">${I.repeat}Nochmal einkaufen</button>
       ${ui.confirm === "tour-del" ? confirmBox("tour-del", `Tour „${esc(t.name)}“ aus dem Verlauf löschen?`, "t-del", "Löschen", t.id) : `<button class="btn-sec" data-act="ask" data-key="tour-del">${I.trash}Aus dem Verlauf löschen</button>`}
@@ -1107,8 +1233,8 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       ${rows.sort((a, b) => byName(a.name, b.name)).map(catRow).join("")}</div>`).join("")}</div>`;
   }
   function catRow(it) {
-    const open = ui.artikel.open === it.id, n = usedInLists(it.id);
-    const meta = [fmtQty(it.qty, it.unit), n ? `in ${n} ${n === 1 ? "Liste" : "Listen"}` : "in keiner Liste"].filter(Boolean).join(" · ");
+    const open = ui.artikel.open === it.id, n = usedInLists(it.id), m = usedInRecipes(it.id);
+    const meta = [fmtQty(it.qty, it.unit), n ? `in ${n} ${n === 1 ? "Liste" : "Listen"}` : m ? "" : "in keiner Liste", m ? `in ${m} ${m === 1 ? "Rezept" : "Rezepten"}` : ""].filter(Boolean).join(" · ");
     return `<div class="lrow-wrap" id="it-${it.id}">
       <button class="crow" data-act="c-open" data-id="${it.id}" aria-expanded="${open}"><span class="imain"><span class="in">${esc(it.name)}${exTag(it)}</span><span class="is">${esc(meta)}</span></span>${I.down}</button>
       ${open ? `<div class="ledit">
@@ -1116,45 +1242,171 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
         <div class="two"><div class="field"><label class="lbl" for="it-q-${it.id}">Standardmenge</label><input id="it-q-${it.id}" class="txt" inputmode="decimal" data-bind="it-qty" data-id="${it.id}" value="${it.qty != null ? esc(numStr(it.qty)) : ""}" placeholder="–"></div>
           <div class="field"><label class="lbl" for="it-u-${it.id}">Einheit</label><input id="it-u-${it.id}" class="txt" list="units" data-bind="it-unit" data-id="${it.id}" value="${esc(it.unit)}" placeholder="–" autocomplete="off"></div></div>
         <span class="lbl">Abteilung</span><div class="chipwrap">${deptChips(it.deptId, "item-dept", it.id)}</div>
-        ${confirmBox("item:" + it.id, n ? `„${esc(it.name)}“ löschen und aus ${n} ${n === 1 ? "Liste" : "Listen"} entfernen? Bisherige Touren behalten ihn.` : `„${esc(it.name)}“ löschen? Bisherige Touren behalten ihn.`, "c-del", "Löschen", it.id)}
+        ${confirmBox("item:" + it.id, n || m ? `„${esc(it.name)}“ löschen und aus ${[n ? `${n} ${n === 1 ? "Liste" : "Listen"}` : "", m ? `${m} ${m === 1 ? "Rezept" : "Rezepten"}` : ""].filter(Boolean).join(" und ")} entfernen? Bisherige Touren behalten ihn.` : `„${esc(it.name)}“ löschen? Bisherige Touren behalten ihn.`, "c-del", "Löschen", it.id)}
         <div class="row-actions"><button class="btn-sec" data-act="ask" data-key="item:${it.id}">${I.trash}Löschen</button><button class="btn-sec primary" data-act="c-open" data-id="${it.id}">Fertig</button></div>
       </div>` : ""}
     </div>`;
   }
 
-  // ---------- LADEN ----------
+  // ---------- REZEPTE ----------
+  const curRecipe = () => findRecipe(ui.rezepte.recipeId);
+  const scaledIngredients = (r, n) => r.ingredients.filter((x) => findItem(x.itemId)).map((x) => ({
+    it: findItem(x.itemId), qty: scaleQty(x.qty, x.unit, n / (r.servings || 1)), unit: x.qty != null ? x.unit || "" : "" }));
+  function shopPreview(r, n) {
+    const l = scaledIngredients(r, n).map((x) => [fmtQty(x.qty, x.unit), x.it.name].filter(Boolean).join(" "));
+    return l.length ? l.slice(0, 10).join(", ") + (l.length > 10 ? " …" : "") : "Das Rezept hat noch keine Zutaten.";
+  }
+  function shopPanel(r) {
+    const n = ui.rezepte.servings;
+    const tours = db.tours.filter((t) => t.status === "active" || t.status === "planned").sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1));
+    return `<div class="shop">
+      <div class="opt-row"><span class="lbl">Portionen</span>${stepper("r-sv", "", n, "Portionen")}</div>
+      <p class="hint">${esc(shopPreview(r, n))}</p>
+      <div class="targets">
+        <button class="btn-sec primary" data-act="r-to-draft" data-id="${r.id}"${r.ingredients.length ? "" : " disabled"}><span>${db.draft ? "Zur angefangenen Tourplanung" : "Neue Tour planen"}</span>${I.next}</button>
+        ${tours.map((t) => `<button class="btn-sec" data-act="r-to-tour" data-id="${r.id}" data-tour="${t.id}"${r.ingredients.length ? "" : " disabled"}><span>Zu „${esc(t.name)}“${t.status === "active" ? " · läuft" : ""}</span>${I.plus}</button>`).join("")}
+      </div>
+    </div>`;
+  }
+  function vRezepte() {
+    const R = ui.rezepte;
+    if (R.view === "detail") { const r = findRecipe(R.recipeId); if (r) return vRecipe(r); }
+    R.view = "list";
+    const form = R.creating ? `<div class="panel">
+        <div class="field"><label class="lbl" for="nr-name">Name des Rezepts</label><input id="nr-name" class="txt big" data-bind="nr-name" value="${esc(R.newName)}" placeholder="z. B. Gemüsecurry" autocomplete="off" enterkeyhint="done"></div>
+        ${R.err ? `<p class="err">${esc(R.err)}</p>` : ""}
+        <div class="row-actions"><button class="btn-sec" data-act="r-new-cancel">Abbrechen</button><button class="btn-sec primary" data-act="r-create">Anlegen</button></div>
+      </div>` : `<button class="btn-big primary" data-act="r-new">${I.plus}Neues Rezept</button>`;
+    return `<section class="view">
+      <h1 class="page-h">Rezepte</h1>
+      <p class="lead">Wähle bei „Einkaufen“ die Portionen. Die Zutaten landen umgerechnet in deiner Tour, sortiert nach Abteilungen.</p>
+      ${form}
+      ${db.recipes.length ? `<ul class="cards">${db.recipes.map((r) => {
+        const names = r.ingredients.map((x) => findItem(x.itemId)).filter(Boolean).map((i) => i.name);
+        return `<li class="tcard">
+          <div class="tc-top"><div><div class="tc-name">${esc(r.name)}${exTag(r)}</div><div class="tc-meta">${names.length} ${names.length === 1 ? "Zutat" : "Zutaten"} · für ${r.servings} ${r.servings === 1 ? "Portion" : "Portionen"}</div></div>
+            <button class="icon-btn" data-act="ask" data-key="recipe:${r.id}" aria-expanded="${ui.confirm === "recipe:" + r.id}" aria-label="Rezept ${esc(r.name)} löschen">${I.trash}</button></div>
+          <p class="preview">${names.length ? names.map(esc).join(", ") : "Noch keine Zutaten."}</p>
+          ${confirmBox("recipe:" + r.id, `Rezept „${esc(r.name)}“ löschen? Die Artikel bleiben im Katalog, bisherige Touren bleiben unverändert.`, "r-del", "Löschen", r.id)}
+          ${R.shop === r.id ? shopPanel(r) : `<div class="row-actions"><button class="btn-sec" data-act="r-open" data-id="${r.id}">Bearbeiten</button><button class="btn-sec primary" data-act="r-shop" data-id="${r.id}"${names.length ? "" : " disabled"}>Einkaufen</button></div>`}
+        </li>`;
+      }).join("")}</ul>` : (R.creating ? "" : `<div class="empty">Noch kein Rezept. Lege eins an und tippe die Zutaten so ein, wie sie im Rezept stehen, etwa „400 g Spaghetti“.</div>`)}
+    </section>`;
+  }
+  function vRecipe(r) {
+    const rows = r.ingredients.map((x) => ({ x, it: findItem(x.itemId) })).filter((y) => y.it);
+    return `<section class="view">
+      <button class="back-btn" data-act="r-back">${I.back}Rezepte</button>
+      <div class="field"><label class="lbl" for="r-name">Rezept${r.ex ? " · Beispiel" : ""}</label><input id="r-name" class="txt big" data-bind="r-name" data-id="${r.id}" value="${esc(r.name)}" autocomplete="off"></div>
+      <div class="opt-row"><span class="sw-text"><span class="sw-title">Portionen</span><span class="sw-sub">Alle Mengen unten gelten für so viele Portionen.</span></span>${stepper("r-base", "", r.servings, "Portionen")}</div>
+      <div class="field"><span class="lbl">Zutaten · ${rows.length}</span>${qaHtml("recipe:" + r.id, "Zutat, z. B. 400 g Spaghetti")}</div>
+      ${rows.length ? `<div class="dgroup">${rows.map(({ x, it }) => ingRow(x, it)).join("")}</div>`
+        : `<div class="empty">Noch keine Zutaten. Tippe sie oben mit Menge ein, z. B. „2 Stk Zwiebeln“ oder „500 g Hackfleisch“.</div>`}
+      <div class="field"><label class="lbl" for="r-note">Notiz</label><textarea id="r-note" class="txt note" data-bind="r-note" data-id="${r.id}" placeholder="Zubereitung, Link oder Hinweise">${esc(r.note || "")}</textarea></div>
+      ${ui.rezepte.shop === r.id ? `<div class="panel"><h2 class="group" style="margin:0">Einkaufen</h2>${shopPanel(r)}</div>`
+        : `<button class="btn-big primary" data-act="r-shop" data-id="${r.id}"${rows.length ? "" : " disabled"}>Einkaufen${I.next}</button>`}
+      ${ui.confirm === "recipe-del" ? confirmBox("recipe-del", `Rezept „${esc(r.name)}“ löschen?`, "r-del", "Löschen", r.id) : `<button class="btn-sec" data-act="ask" data-key="recipe-del">${I.trash}Rezept löschen</button>`}
+    </section>`;
+  }
+  function ingRow(x, it) {
+    const open = ui.rezepte.edit === it.id;
+    return `<div class="lrow-wrap"><div class="lrow">
+        <button class="lmain" data-act="r-ing-edit" data-id="${it.id}" aria-expanded="${open}"><span class="in">${esc(it.name)}</span><span class="is">${esc([fmtQty(x.qty, x.unit) || "Menge offen", deptName(it.deptId)].join(" · "))}</span></button>
+        <button class="icon-btn plain" data-act="r-ing-del" data-id="${it.id}" aria-label="${esc(it.name)} aus dem Rezept nehmen">${I.x}</button>
+      </div>
+      ${open ? `<div class="ledit">
+        <div class="two"><div class="field"><label class="lbl" for="ri-q-${it.id}">Menge</label><input id="ri-q-${it.id}" class="txt" inputmode="decimal" data-bind="ri-qty" data-id="${it.id}" value="${x.qty != null ? esc(numStr(x.qty)) : ""}" placeholder="–"></div>
+          <div class="field"><label class="lbl" for="ri-u-${it.id}">Einheit</label><input id="ri-u-${it.id}" class="txt" list="units" data-bind="ri-unit" data-id="${it.id}" value="${esc(x.unit || "")}" placeholder="–" autocomplete="off"></div></div>
+        <span class="lbl">Abteilung · gilt überall</span><div class="chipwrap">${deptChips(it.deptId, "item-dept", it.id)}</div>
+      </div>` : ""}
+    </div>`;
+  }
+  // Zutat in eine bestehende Tour übernehmen; gleiche offene Zeile wird um die Menge ergänzt
+  function addToTour(t, it, qty, unit, r) {
+    const ln = t.lines.find((l) => l.itemId === it.id && !l.checked);
+    const part = qty != null ? { qty, unit: unit || "" } : it.qty != null ? { qty: it.qty, unit: it.unit || "" } : { qty: null, unit: "" };
+    if (ln) {
+      const q = combineQty([{ qty: ln.qty, unit: ln.unit }, part]);
+      ln.qty = q.qty; ln.unit = q.unit;
+      if (!(ln.from || "").split(", ").includes(r.name)) ln.from = [ln.from, r.name].filter(Boolean).join(", ");
+      ln.recipeIds = [...new Set([...(ln.recipeIds || []), r.id])];
+    } else {
+      const l = lineFrom(it, part.qty, part.unit, "recipe", r.name); l.recipeIds = [r.id];
+      if (part.qty == null) { l.qty = null; l.unit = ""; }
+      t.lines.push(l);
+    }
+  }
+
+  // ---------- LÄDEN ----------
+  const curStore = () => db.stores.find((st) => st.id === ui.laden.storeId) || store();
   function vLaden() {
-    const order = store().deptOrder;
+    const L = ui.laden;
+    if (L.view === "detail") { const st = db.stores.find((x) => x.id === L.storeId); if (st) return vStore(st); }
+    L.view = "list";
+    const sugg = ["Kaufland", "Edeka", "Rewe", "Aldi", "Lidl", "dm", "Getränkemarkt"].filter((n) => !db.stores.some((st) => norm(st.name) === norm(n)));
+    const form = L.creating ? `<div class="panel">
+        <div class="field"><label class="lbl" for="ns-name">Name des Ladens</label><input id="ns-name" class="txt big" data-bind="ns-name" value="${esc(L.newStore)}" placeholder="z. B. Kaufland" autocomplete="off" enterkeyhint="done"></div>
+        ${sugg.length ? `<div class="chipwrap">${sugg.slice(0, 6).map((n) => `<button class="chip" data-act="s-sugg" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>` : ""}
+        <p class="hint">Der neue Laden übernimmt die Reihenfolge deines Standardladens. Danach passt du sie an.</p>
+        ${L.err ? `<p class="err">${esc(L.err)}</p>` : ""}
+        <div class="row-actions"><button class="btn-sec" data-act="s-new-cancel">Abbrechen</button><button class="btn-sec primary" data-act="s-create">Anlegen</button></div>
+      </div>` : `<button class="btn-big primary" data-act="s-new">${I.plus}Neuer Laden</button>`;
+    return `<section class="view">
+      <h1 class="page-h">Läden</h1>
+      <p class="lead">Jeder Laden hat seine eigene Reihenfolge der Abteilungen. Eine Tour zeigt die Artikel so, wie du durch den gewählten Laden gehst.</p>
+      ${form}
+      <ul class="cards">${db.stores.map((st) => {
+        const vis = st.deptOrder.filter((id) => !(st.hidden || []).includes(id));
+        const nT = db.tours.filter((t) => t.storeId === st.id).length;
+        return `<li class="tcard">
+          <div class="tc-top"><div><div class="tc-name">${esc(st.name)}${st.id === store().id ? '<span class="tag">Standard</span>' : ""}${exTag(st)}</div>
+            <div class="tc-meta">${vis.length} Abteilungen · ${nT} ${nT === 1 ? "Tour" : "Touren"}</div></div></div>
+          <p class="preview">${vis.map((id) => esc(deptName(id))).join(" → ")}</p>
+          <div class="row-actions"><button class="btn-sec" data-act="s-open" data-id="${st.id}">Reihenfolge bearbeiten</button></div>
+        </li>`;
+      }).join("")}</ul>
+    </section>`;
+  }
+  function vStore(st) {
+    const order = st.deptOrder, off = new Set(st.hidden || []), isDef = st.id === store().id;
     const count = (id) => db.items.filter((i) => i.deptId === id).length;
     return `<section class="view">
-      <h1 class="page-h">Ladenreihenfolge</h1>
-      <p class="lead">Ordne die Abteilungen so, wie du durch deinen Laden gehst. Touren zeigen die Artikel in genau dieser Reihenfolge.</p>
+      <button class="back-btn" data-act="s-back">${I.back}Läden</button>
+      <div class="field"><label class="lbl" for="s-name">Laden${st.ex ? " · Beispiel" : ""}</label><input id="s-name" class="txt big" data-bind="s-name" data-id="${st.id}" value="${esc(st.name)}" autocomplete="off"></div>
+      <div class="panel"><label class="switch-row" for="s-default"><span class="sw-text"><span class="sw-title">Standardladen</span>
+        <span class="sw-sub">${isDef ? "Neue Touren sind für diesen Laden geplant. Wechseln kannst du beim Planen." : "Neue Touren für diesen Laden planen."}</span></span>
+        <input type="checkbox" class="switch" id="s-default" data-bind="s-default" data-id="${st.id}"${isDef ? " checked disabled" : ""}></label></div>
+      <h2 class="group">Reihenfolge im Laden</h2>
+      <p class="lead">Ordne die Abteilungen so, wie du durch ${esc(st.name)} gehst. Mit dem Auge blendest du aus, was es hier nicht gibt. Solche Artikel stehen in der Tour ganz unten.</p>
       <ol class="dlist">${order.map((id, i) => {
-        const editing = ui.laden.edit === id;
-        return `<li class="drow-wrap"><div class="drow">
+        const editing = ui.laden.edit === id, hid = off.has(id);
+        return `<li class="drow-wrap"><div class="drow${hid ? " is-off" : ""}">
           <span class="idx">${i + 1}</span>
           <div class="dn">${editing ? `<label class="sr" for="d-name">Name der Abteilung</label><input id="d-name" class="txt" data-bind="d-name" data-id="${id}" value="${esc(deptName(id))}" autocomplete="off" enterkeyhint="done">`
-            : `<button class="dname" data-act="d-rename" data-id="${id}" aria-label="${esc(deptName(id))} umbenennen">${esc(deptName(id))}</button>`}<small>${count(id)} Artikel</small></div>
-          ${editing ? `<button class="icon-btn go" data-act="d-done" aria-label="Umbenennen fertig">${I.check}</button>`
+            : `<button class="dname" data-act="d-rename" data-id="${id}" aria-label="${esc(deptName(id))} umbenennen">${esc(deptName(id))}</button>`}<small>${hid ? "gibt es hier nicht · " : ""}${count(id)} Artikel</small></div>
+          ${editing ? `${id === "sonst" ? "" : `<button class="icon-btn plain" data-act="ask" data-key="dept:${id}" aria-label="${esc(deptName(id))} löschen">${I.trash}</button>`}<button class="icon-btn go" data-act="d-done" aria-label="Umbenennen fertig">${I.check}</button>`
             : `<button class="icon-btn plain" data-act="d-move" data-id="${id}" data-d="-1"${i === 0 ? " disabled" : ""} aria-label="${esc(deptName(id))} nach oben">${I.up}</button>
                <button class="icon-btn plain" data-act="d-move" data-id="${id}" data-d="1"${i === order.length - 1 ? " disabled" : ""} aria-label="${esc(deptName(id))} nach unten">${I.down}</button>
-               ${id === "sonst" ? `<span style="width:44px;flex:none"></span>` : `<button class="icon-btn plain" data-act="ask" data-key="dept:${id}" aria-label="${esc(deptName(id))} löschen">${I.trash}</button>`}`}
+               <button class="icon-btn plain eye" data-act="d-vis" data-id="${id}" aria-pressed="${!hid}" aria-label="${esc(deptName(id))} ${hid ? "einblenden" : "ausblenden"}">${hid ? I.eyeOff : I.eye}</button>`}
         </div>
-        ${confirmBox("dept:" + id, `„${esc(deptName(id))}“ löschen? ${count(id)} Artikel wandern nach Sonstiges.`, "d-del", "Löschen", id)}</li>`;
+        ${confirmBox("dept:" + id, `„${esc(deptName(id))}“ in allen Läden löschen? ${count(id)} Artikel wandern nach Sonstiges.`, "d-del", "Löschen", id)}</li>`;
       }).join("")}</ol>
+      <p class="hint">Tippe auf einen Namen, um ihn umzubenennen oder zu löschen. Namen und neue Abteilungen gelten für alle Läden.</p>
       <div class="panel">
         <label class="lbl" for="nd-name">Abteilung hinzufügen</label>
         <div class="qa-row"><input id="nd-name" class="txt" data-bind="nd-name" value="${esc(ui.laden.newName)}" placeholder="z. B. Bio-Regal" autocomplete="off" enterkeyhint="done"><button class="btn-sec primary" data-act="d-add">Hinzufügen</button></div>
       </div>
-      ${ui.confirm === "d-reset" ? confirmBox("d-reset", "Standardreihenfolge wiederherstellen? Eigene Abteilungen kommen vor Sonstiges.", "d-reset", "Wiederherstellen", null, true)
+      ${ui.confirm === "d-reset" ? confirmBox("d-reset", "Standardreihenfolge für diesen Laden wiederherstellen? Eigene Abteilungen kommen vor Sonstiges.", "d-reset", "Wiederherstellen", null, true)
         : `<button class="btn-sec" data-act="ask" data-key="d-reset">${I.repeat}Standardreihenfolge</button>`}
+      ${db.stores.length > 1 ? (ui.confirm === "store-del" ? confirmBox("store-del", `Laden „${esc(st.name)}“ löschen? Touren für diesen Laden nutzen dann die Reihenfolge des Standardladens.`, "s-del", "Löschen", st.id)
+        : `<button class="btn-sec" data-act="ask" data-key="store-del">${I.trash}Laden löschen</button>`) : ""}
     </section>`;
   }
 
   // ---------- EINSTELLUNGEN ----------
   function exportData() {
-    const { schema, departments, stores, items, lists, tours, carryOver, draft, settings } = db;
-    return { app: "Marktwerk", schema, exportedAt: new Date().toISOString(), departments, stores, items, lists, tours, carryOver, draft, settings };
+    const { schema, departments, stores, items, lists, recipes, tours, carryOver, draft, settings } = db;
+    return { app: "Marktwerk", schema, exportedAt: new Date().toISOString(), departments, stores, items, lists, recipes, tours, carryOver, draft, settings };
   }
   // Prüft eingefügten Text: liefert die normalisierten Daten oder null
   function parseBackup(text) {
@@ -1165,7 +1417,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     if (!Array.isArray(d.items) || !Array.isArray(d.lists) || !Array.isArray(d.tours)) return null;
     return normalize(d);
   }
-  const backupSummary = (d) => `${d.items.length} Artikel, ${d.lists.length} Listen, ${d.tours.length} Touren`;
+  const backupSummary = (d) => `${d.items.length} Artikel, ${d.lists.length} Listen, ${d.recipes.length} Rezepte, ${d.tours.length} Touren`;
   function vEinst() {
     const th = db.settings.theme;
     return `<section class="view">
@@ -1183,12 +1435,12 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
         <div class="set-row">
           <p>Alles bleibt auf diesem Gerät. Kein Account, kein Server. Die Daten liegen im Speicher dieser App auf dem Gerät. Wer die App vom Home-Bildschirm löscht, löscht damit auch Listen, Artikel und Touren. Lege deshalb ab und zu eine Sicherung an.</p>
           ${storageOk ? "" : `<p class="err">Der Speicher ist gerade nicht verfügbar, etwa im privaten Modus. Änderungen gehen beim Schließen verloren.</p>`}
-          <div class="kv"><span>Artikel</span><span>${db.items.length}</span><span>Listen</span><span>${db.lists.length}</span><span>Touren</span><span>${db.tours.length}</span><span>Abteilungen</span><span>${db.departments.length}</span></div>
+          <div class="kv"><span>Artikel</span><span>${db.items.length}</span><span>Listen</span><span>${db.lists.length}</span><span>Rezepte</span><span>${db.recipes.length}</span><span>Touren</span><span>${db.tours.length}</span><span>Läden</span><span>${db.stores.length}</span><span>Abteilungen</span><span>${db.departments.length}</span></div>
         </div>
         <div class="set-row">
-          ${hasExamples() ? `<p>Die Beispieldaten sind markiert und lassen sich entfernen, ohne deine eigenen Artikel und Listen zu berühren.</p>
+          ${hasExamples() ? `<p>Die Beispieldaten sind markiert und lassen sich entfernen, ohne deine eigenen Artikel, Listen, Rezepte und Läden zu berühren.</p>
             <button class="btn-sec" data-act="remove-examples">Beispieldaten entfernen</button>`
-          : `<p>Lädt drei Listen, rund 40 Artikel, eine geplante und zwei abgeschlossene Touren zum Ausprobieren.</p>
+          : `<p>Lädt drei Listen, rund 45 Artikel, zwei Rezepte, zwei weitere Läden, eine geplante und zwei abgeschlossene Touren zum Ausprobieren.</p>
             <button class="btn-sec" data-act="load-examples">Beispieldaten laden</button>`}
         </div>
         <div class="set-row"><span class="lbl">Sicherung</span>
@@ -1201,23 +1453,24 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
             : `<button class="btn-sec primary" data-act="restore">Prüfen und wiederherstellen</button>`}` : ""}
         </div>
         <div class="set-row">
-          ${ui.confirm === "wipe" ? confirmBox("wipe", "Alle Artikel, Listen und Touren endgültig löschen? Die Ladenreihenfolge bleibt.", "wipe-final", "Alles löschen")
+          ${ui.confirm === "wipe" ? confirmBox("wipe", "Alle Artikel, Listen, Rezepte und Touren endgültig löschen? Deine Läden und Abteilungen bleiben.", "wipe-final", "Alles löschen")
           : `<button class="btn-sec" data-act="ask" data-key="wipe">${I.trash}Alle Daten löschen</button>`}
         </div>
       </div>
       <h2 class="group">Über</h2>
-      <div class="panel"><div class="kv"><span>App</span><span>Marktwerk</span><span>Version</span><span>1.0 · Offline-App</span><span>Datenmodell</span><span>Schema ${db.schema}</span></div>
-        <p class="muted small" style="margin:0">Katalog, Listen und Touren sind getrennt gespeichert und über feste IDs verbunden. Speedrun mit Bestzeiten und Rezepte folgen in späteren Versionen.</p></div>
+      <div class="panel"><div class="kv"><span>App</span><span>Marktwerk</span><span>Version</span><span>1.1 · Offline-App</span><span>Datenmodell</span><span>Schema ${db.schema}</span></div>
+        <p class="muted small" style="margin:0">Katalog, Listen, Rezepte, Läden und Touren sind getrennt gespeichert und über feste IDs verbunden. Speedrun mit Bestzeiten pro Laden folgt in einer späteren Version.</p></div>
     </section>`;
   }
 
   // ---------- render ----------
-  const RENDER = { einkauf: vEinkauf, listen: vListen, artikel: vArtikel, laden: vLaden, einstellungen: vEinst };
+  const RENDER = { einkauf: vEinkauf, listen: vListen, rezepte: vRezepte, artikel: vArtikel, laden: vLaden, einstellungen: vEinst };
   function render(focusId) {
     shownDay = new Date().toDateString();
     const html = RENDER[ui.tab]();
     $("viewTitle").textContent = inRun() ? "Im Laden" : ui.tab === "einkauf" && ui.einkauf.view === "builder" ? "Tour planen" : TITLES[ui.tab];
     document.querySelectorAll(".tabbar a").forEach((a) => { if (a.dataset.view === ui.tab) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+    if (ui.tab === "einstellungen") $("gear").setAttribute("aria-current", "page"); else $("gear").removeAttribute("aria-current");
     $("main").innerHTML = html;
     saveUi(); syncWake();
     if (focusId) {
@@ -1249,7 +1502,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     "remove-examples"() { removeExamples(); save(); ui.confirm = null; render(); toast("Beispieldaten entfernt"); },
     "load-examples"() { addExamples(db); save(); render(); toast("Beispieldaten geladen"); },
     "wipe-final"() {
-      db = { ...blank(), departments: db.departments, stores: db.stores, settings: db.settings };
+      db = normalize({ ...blank(), departments: db.departments, stores: db.stores.filter((st) => !st.ex), settings: db.settings });
       save(); ui.confirm = null; ui.einkauf = { view: "home", tourId: null }; ui.listen.view = "list"; render(); toast("Alle Daten gelöscht");
     },
     "backup-copy"() {
@@ -1303,6 +1556,15 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       if (v !== "def") candidates().forEach((c) => { db.draft.picks[c.itemId] = v === "all"; });
       save(); render();
     },
+    "b-store"(id) { db.draft.storeId = id; save(); render(); },
+    "b-radd"(id) {
+      const r = findRecipe(id); if (!r) return;
+      db.draft.recipes.push({ recipeId: id, servings: r.servings });
+      r.ingredients.forEach((x) => { delete db.draft.picks[x.itemId]; });
+      save(); render();
+    },
+    "b-rdel"(id) { db.draft.recipes = db.draft.recipes.filter((x) => x.recipeId !== id); save(); render(); },
+    "b-rsv"(id, b) { const x = db.draft.recipes.find((y) => y.recipeId === id); if (!x) return; x.servings = clamp(x.servings + Number(b.dataset.d), 1, 48); save(); render(); },
     "b-save"() { const t = buildTour(false); if (!t) return; save(); ui.einkauf = { view: "home", tourId: null }; render(); top(); toast(`„${t.name}“ geplant · ${t.lines.length} Artikel`); },
     "b-start"() { const t = buildTour(true); if (!t) return; save(); ui.einkauf = { view: "tour", tourId: t.id }; ui.confirm = null; render(); top(); },
 
@@ -1314,6 +1576,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       t.status = "active"; t.startedAt = Date.now(); save();
       ui.einkauf = { view: "tour", tourId: id }; ui.confirm = null; ui.runAdd = false; go("einkauf");
     },
+    "t-store"(id) { const t = curTour(); if (!t) return; t.storeId = id; save(); render(); },
     "t-line-del"(id) { const t = curTour(); if (!t) return; t.lines = t.lines.filter((l) => l.id !== id); save(); render(); },
     "t-del"(id) {
       const t = findTour(id); db.tours = db.tours.filter((x) => x.id !== id); save();
@@ -1348,7 +1611,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     },
     "t-again"(id) {
       const t = findTour(id); if (!t) return;
-      db.draft = newDraft([], t.lines.filter((l) => findItem(l.itemId)).map((l) => ({ itemId: l.itemId, qty: l.qty, unit: l.unit })), t.name);
+      db.draft = newDraft([], t.lines.filter((l) => findItem(l.itemId)).map((l) => ({ itemId: l.itemId, qty: l.qty, unit: l.unit })), t.name, t.storeId);
       save(); ui.einkauf = { view: "builder", tourId: null }; ui.confirm = null; render(); top();
     },
 
@@ -1392,13 +1655,14 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       db.items = db.items.filter((i) => i.id !== id);
       db.lists.forEach((l) => { l.entries = l.entries.filter((e) => e.itemId !== id); });
       db.carryOver = db.carryOver.filter((c) => c.itemId !== id);
+      db.recipes.forEach((r) => { r.ingredients = r.ingredients.filter((x) => x.itemId !== id); });
       if (db.draft) db.draft.extras = db.draft.extras.filter((x) => x.itemId !== id);
       save(); ui.confirm = null; ui.artikel.open = null; render(); toast(`${it.name} gelöscht`);
     },
 
     // store order
     "d-move"(id, b) {
-      const o = store().deptOrder, i = o.indexOf(id), j = i + Number(b.dataset.d);
+      const o = curStore().deptOrder, i = o.indexOf(id), j = i + Number(b.dataset.d);
       if (i < 0 || j < 0 || j >= o.length) return;
       [o[i], o[j]] = [o[j], o[i]]; save(); ui.confirm = null; render();
     },
@@ -1415,7 +1679,7 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       db.tours.forEach((t) => t.lines.forEach((l) => { if (l.deptId === id) l.deptId = "sonst"; }));
       db.carryOver.forEach((c) => { if (c.deptId === id) c.deptId = "sonst"; });
       db.departments = db.departments.filter((d) => d.id !== id);
-      db.stores.forEach((s) => { s.deptOrder = s.deptOrder.filter((x) => x !== id); });
+      db.stores.forEach((s) => { s.deptOrder = s.deptOrder.filter((x) => x !== id); s.hidden = (s.hidden || []).filter((x) => x !== id); });
       save(); ui.confirm = null; render(); toast(`„${name}“ gelöscht`);
     },
     "d-add"() {
@@ -1427,10 +1691,88 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     },
     "d-reset"() {
       const def = DEFAULT_DEPTS.map((d) => d[0]).filter((id) => deptExists(id));
-      const custom = store().deptOrder.filter((id) => !def.includes(id));
+      const st = curStore(), custom = st.deptOrder.filter((id) => !def.includes(id));
       const k = def.indexOf("sonst");
-      store().deptOrder = [...def.slice(0, k), ...custom, ...def.slice(k)];
+      st.deptOrder = [...def.slice(0, k), ...custom, ...def.slice(k)];
       save(); ui.confirm = null; render(); toast("Standardreihenfolge wiederhergestellt");
+    },
+    "d-vis"(id) {
+      const st = curStore(), h = new Set(st.hidden || []);
+      if (h.has(id)) h.delete(id); else h.add(id);
+      st.hidden = [...h]; save(); render();
+    },
+
+    // stores
+    "s-new"() { ui.laden.creating = true; ui.laden.newStore = ""; ui.laden.err = ""; render("ns-name"); },
+    "s-new-cancel"() { ui.laden.creating = false; ui.laden.err = ""; render(); },
+    "s-sugg"(_, b) { ui.laden.newStore = b.dataset.v; ACT["s-create"](); },
+    "s-create"() {
+      const n = ui.laden.newStore.trim();
+      ui.laden.err = !n ? "Gib dem Laden einen Namen." : db.stores.some((st) => norm(st.name) === norm(n)) ? `„${n}“ gibt es schon.` : "";
+      if (ui.laden.err) { render("ns-name"); return; }
+      const base = store();
+      const st = { id: uid(), name: n, deptOrder: base.deptOrder.slice(), hidden: [], createdAt: Date.now(), ex: false };
+      db.stores.push(st); save();
+      ui.laden = { ...ui.laden, view: "detail", storeId: st.id, creating: false, newStore: "", err: "", edit: null };
+      render(); top(); toast(`Laden „${n}“ angelegt`);
+    },
+    "s-open"(id) { ui.laden.view = "detail"; ui.laden.storeId = id; ui.laden.edit = null; ui.confirm = null; render(); top(); },
+    "s-back"() { ui.laden.view = "list"; ui.laden.edit = null; ui.confirm = null; render(); top(); },
+    "s-del"(id) {
+      if (db.stores.length < 2) return;
+      const st = db.stores.find((x) => x.id === id); if (!st) return;
+      db.stores = db.stores.filter((x) => x.id !== id);
+      if (!db.stores.some((x) => x.id === db.settings.storeId)) db.settings.storeId = db.stores[0].id;
+      db.tours.forEach((t) => { if (t.storeId === id) t.storeId = db.settings.storeId; });
+      if (db.draft && db.draft.storeId === id) db.draft.storeId = db.settings.storeId;
+      save(); ui.confirm = null; ui.laden.view = "list"; render(); top(); toast(`„${st.name}“ gelöscht`);
+    },
+
+    // recipes
+    "r-new"() { ui.rezepte.creating = true; ui.rezepte.newName = ""; ui.rezepte.err = ""; render("nr-name"); },
+    "r-new-cancel"() { ui.rezepte.creating = false; ui.rezepte.err = ""; render(); },
+    "r-create"() {
+      const n = ui.rezepte.newName.trim();
+      if (!n) { ui.rezepte.err = "Gib dem Rezept einen Namen."; render("nr-name"); return; }
+      const r = { id: uid(), name: n, servings: 2, note: "", createdAt: Date.now(), ex: false, ingredients: [] };
+      db.recipes.push(r); save();
+      ui.rezepte = { ...ui.rezepte, view: "detail", recipeId: r.id, creating: false, newName: "", err: "", edit: null, shop: null };
+      render("qa-input"); top(); toast(`Rezept „${n}“ angelegt`);
+    },
+    "r-open"(id) { ui.rezepte.view = "detail"; ui.rezepte.recipeId = id; ui.rezepte.edit = null; ui.rezepte.shop = null; ui.confirm = null; render(); top(); },
+    "r-back"() { ui.rezepte.view = "list"; ui.rezepte.edit = null; ui.rezepte.shop = null; ui.confirm = null; render(); top(); },
+    "r-del"(id) {
+      const r = findRecipe(id); db.recipes = db.recipes.filter((x) => x.id !== id);
+      if (db.draft) db.draft.recipes = db.draft.recipes.filter((x) => x.recipeId !== id);
+      save(); ui.confirm = null; ui.rezepte.view = "list"; ui.rezepte.shop = null; render(); top(); toast(r ? `„${r.name}“ gelöscht` : "Rezept gelöscht");
+    },
+    "r-base"(_, b) { const r = curRecipe(); if (!r) return; r.servings = clamp(r.servings + Number(b.dataset.d), 1, 24); save(); render(); },
+    "r-ing-edit"(id) { ui.rezepte.edit = ui.rezepte.edit === id ? null : id; render(); },
+    "r-ing-del"(id) {
+      const r = curRecipe(); if (!r) return; const it = findItem(id);
+      r.ingredients = r.ingredients.filter((x) => x.itemId !== id); if (ui.rezepte.edit === id) ui.rezepte.edit = null;
+      save(); render(); toast(`${it ? it.name : "Zutat"} entfernt`);
+    },
+    "r-shop"(id) {
+      const r = findRecipe(id); if (!r) return;
+      ui.rezepte.shop = ui.rezepte.shop === id ? null : id; ui.rezepte.servings = r.servings; ui.confirm = null; render();
+    },
+    "r-sv"(_, b) { ui.rezepte.servings = clamp(ui.rezepte.servings + Number(b.dataset.d), 1, 48); render(); },
+    "r-to-draft"(id) {
+      const r = findRecipe(id); if (!r || !r.ingredients.length) return;
+      const n = ui.rezepte.servings;
+      if (!db.draft) db.draft = newDraft([]);
+      const x = db.draft.recipes.find((y) => y.recipeId === id);
+      if (x) x.servings = n; else db.draft.recipes.push({ recipeId: id, servings: n });
+      r.ingredients.forEach((y) => { delete db.draft.picks[y.itemId]; });
+      save(); ui.rezepte.shop = null; ui.einkauf = { view: "builder", tourId: null }; ui.confirm = null;
+      go("einkauf"); top(); toast(`${r.name} · ${n} ${n === 1 ? "Portion" : "Portionen"} in der Tourplanung`);
+    },
+    "r-to-tour"(id, b) {
+      const r = findRecipe(id), t = findTour(b.dataset.tour); if (!r || !t) return;
+      const list = scaledIngredients(r, ui.rezepte.servings);
+      list.forEach((x) => addToTour(t, x.it, x.qty, x.unit, r));
+      save(); ui.rezepte.shop = null; render(); toast(`${r.name} → „${t.name}“ · ${list.length} Zutaten`);
     },
   };
 
@@ -1441,7 +1783,8 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
       if (ui.tab === "einkauf") { ui.einkauf.view = "home"; ui.runAdd = false; }
       if (ui.tab === "listen") { ui.listen.view = "list"; ui.listen.edit = null; }
       if (ui.tab === "artikel") { ui.artikel.open = null; }
-      if (ui.tab === "laden") { ui.laden.edit = null; }
+      if (ui.tab === "laden") { ui.laden.view = "list"; ui.laden.edit = null; ui.laden.creating = false; }
+      if (ui.tab === "rezepte") { ui.rezepte.view = "list"; ui.rezepte.edit = null; ui.rezepte.shop = null; ui.rezepte.creating = false; }
       ui.confirm = null; render(); top(); return;
     }
     const b = e.target.closest("[data-act]");
@@ -1459,6 +1802,15 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     else if (bind === "t-name") { const tr = curTour(); if (tr) tr.name = v.trim() ? v : tr.name; }
     else if (bind === "nl-name") { ui.listen.newName = v; return; }
     else if (bind === "nd-name") { ui.laden.newName = v; return; }
+    else if (bind === "nr-name") { ui.rezepte.newName = v; return; }
+    else if (bind === "ns-name") { ui.laden.newStore = v; return; }
+    else if (bind === "r-name") { const r = findRecipe(t.dataset.id); if (r && v.trim()) r.name = v; }
+    else if (bind === "r-note") { const r = findRecipe(t.dataset.id); if (r) r.note = v; }
+    else if (bind === "s-name") { const st = db.stores.find((x) => x.id === t.dataset.id); if (st && v.trim()) st.name = v; }
+    else if (bind === "ri-qty" || bind === "ri-unit") {
+      const r = curRecipe(); const x = r && r.ingredients.find((y) => y.itemId === t.dataset.id); if (!x) return;
+      if (bind === "ri-qty") x.qty = parseNum(v); else x.unit = v.trim();
+    }
     else if (bind === "l-name") { const l = findList(t.dataset.id); if (l && v.trim()) l.name = v; }
     else if (bind === "le-qty" || bind === "le-unit") {
       const l = curList(); const en = l && l.entries.find((x) => x.itemId === t.dataset.id); if (!en) return;
@@ -1474,6 +1826,10 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
   document.addEventListener("change", (e) => {
     const t = e.target;
     if (t.dataset && t.dataset.bind === "s-wake") { db.settings.wake = t.checked; save(); }
+    if (t.dataset && t.dataset.bind === "s-default" && t.checked) {
+      db.settings.storeId = t.dataset.id; save(); render();
+      const st = store(); toast(`${st.name} ist jetzt dein Standardladen`);
+    }
   });
   document.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" || !e.target.matches || !e.target.matches("input.txt")) return;
@@ -1482,6 +1838,8 @@ textarea.txt { height: 180px; padding: 10px 12px; font: 12px/1.45 ui-monospace, 
     if (bind === "qa") qaSubmit();
     else if (bind === "nl-name") ACT["l-create"]();
     else if (bind === "nd-name") ACT["d-add"]();
+    else if (bind === "nr-name") ACT["r-create"]();
+    else if (bind === "ns-name") ACT["s-create"]();
     else if (bind === "d-name") ACT["d-done"]();
     else e.target.blur();
   });

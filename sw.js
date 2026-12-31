@@ -1,7 +1,7 @@
 // Marktwerk Offline: zeigt sofort die gespeicherte Fassung und lädt Updates im Hintergrund nach.
 // Bei einer neuen Version die Zahl erhöhen (marktwerk-v2 …), damit alte Caches aufgeräumt werden.
 // Der Name ist eindeutig, weil alle Apps unter tobi375.github.io dieselbe Cache-Ablage teilen.
-const CACHE = "marktwerk-v2";
+const CACHE = "marktwerk-v3";
 const withTimeout = (p, ms) => Promise.race([p, new Promise((r) => setTimeout(() => r(undefined), ms))]); // schwaches Netz blockiert nichts
 const CORE = ["./", "index.html", "manifest.json", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
